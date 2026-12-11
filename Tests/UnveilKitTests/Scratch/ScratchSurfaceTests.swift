@@ -1,0 +1,97 @@
+//
+//  ScratchSurfaceTests.swift
+//  UnveilKitTests
+//
+//  Created by Artem Zabihailo on 10.12.2026.
+//
+
+import CoreGraphics
+import Testing
+@testable import UnveilKit
+
+@MainActor
+struct ScratchSurfaceTests {
+    @Test func resetClearsBothCoverageAndTheMask() throws {
+        let surface = ScratchSurface()
+        surface.configure(size: CGSize(width: 100, height: 100), displayScale: 1)
+        surface.update(from: .zero, to: CGPoint(x: 100, y: 100), radius: 10)
+        #expect(surface.progress > 0)
+        surface.reset()
+        #expect(surface.progress == 0)
+        let image = try #require(surface.image)
+        #expect(image.width == 100)
+        #expect(image.height == 100)
+        #expect(try image.alpha(x: 50, y: 50) == 255)
+    }
+
+    @Test func unchangedLayoutPreservesProgressButResizeStartsANewCycle() {
+        let surface = ScratchSurface()
+        let size = CGSize(width: 100, height: 100)
+        surface.configure(size: size, displayScale: 1)
+        surface.update(from: .zero, to: CGPoint(x: 100, y: 100), radius: 10)
+        let progress = surface.progress
+        surface.configure(size: size, displayScale: 1)
+        #expect(surface.progress == progress)
+        surface.configure(size: CGSize(width: 200, height: 100), displayScale: 1)
+        #expect(surface.progress == 0)
+        surface.update(from: .zero, to: .zero, radius: 10)
+        surface.configure(size: CGSize(width: 200, height: 100), displayScale: 2)
+        #expect(surface.progress == 0)
+    }
+
+    @Test func separateGesturesDoNotEraseTheSpaceBetweenThem() {
+        let surface = ScratchSurface()
+        surface.configure(size: CGSize(width: 100, height: 100), displayScale: 1)
+        let first = CGPoint(x: 10, y: 10)
+        let second = CGPoint(x: 90, y: 90)
+        surface.update(from: first, to: first, radius: 5)
+        surface.endStroke()
+        surface.update(from: second, to: second, radius: 5)
+        let expected = 2 * Double.pi * 25 / 10_000
+        #expect(abs(surface.progress - expected) < 0.002)
+    }
+
+    @Test func invalidFirstMovementDoesNotLeaveAHiddenMark() throws {
+        let surface = ScratchSurface()
+        surface.configure(size: CGSize(width: 100, height: 100), displayScale: 1)
+        surface.update(from: CGPoint(x: 10, y: 10), to: CGPoint(x: CGFloat.nan, y: 10), radius: 5)
+        #expect(surface.progress == 0)
+
+        let next = CGPoint(x: 90, y: 90)
+        surface.update(from: next, to: next, radius: 5)
+        let expected = Double.pi * 25 / 10_000
+        #expect(abs(surface.progress - expected) < 0.002)
+        let image = try #require(surface.image)
+        #expect(try image.alpha(x: 10, y: 10) == 255)
+    }
+
+    @Test func invalidLayoutClearsStorageAndValidLayoutRecovers() throws {
+        let surface = ScratchSurface()
+        let size = CGSize(width: 100, height: 100)
+        surface.configure(size: size, displayScale: 1)
+        surface.update(from: .zero, to: CGPoint(x: 100, y: 100), radius: 10)
+        surface.configure(size: .zero, displayScale: 1)
+        #expect(surface.image == nil)
+        #expect(surface.progress == 0)
+        surface.update(from: .zero, to: CGPoint(x: 50, y: 50), radius: 10)
+        #expect(surface.progress == 0)
+
+        surface.configure(size: size, displayScale: 1)
+        _ = try #require(surface.image)
+        surface.update(from: CGPoint(x: 90, y: 90), to: CGPoint(x: 90, y: 90), radius: 5)
+        #expect(abs(surface.progress - Double.pi * 25 / 10_000) < 0.002)
+    }
+
+    @Test func resetDuringStrokeDoesNotConnectToPreviousPoint() throws {
+        let surface = ScratchSurface()
+        surface.configure(size: CGSize(width: 100, height: 100), displayScale: 1)
+        surface.update(from: CGPoint(x: 10, y: 10), to: CGPoint(x: 20, y: 20), radius: 5)
+        surface.reset()
+        let next = CGPoint(x: 90, y: 90)
+        surface.update(from: CGPoint(x: 10, y: 10), to: next, radius: 5)
+        let image = try #require(surface.image)
+        #expect(try image.alpha(x: 50, y: 50) == 255)
+        #expect(abs(surface.progress - Double.pi * 25 / 10_000) < 0.002)
+    }
+
+}
