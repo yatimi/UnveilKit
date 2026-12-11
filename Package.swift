@@ -15,7 +15,8 @@ let package = Package(
         .library(name: "UnveilKit", targets: ["UnveilKit"])
     ],
     targets: [
-        .target(name: "UnveilKit")
+        .target(name: "UnveilKit"),
+        .testTarget(name: "UnveilKitTests", dependencies: ["UnveilKit"])
     ],
     swiftLanguageModes: [.v6]
 )
