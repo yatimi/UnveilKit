@@ -1,0 +1,141 @@
+//
+//  PeelRevealView.swift
+//  UnveilKit
+//
+//  Created by Artem Zabihailo on 12.12.2026.
+//
+
+import SwiftUI
+
+/// A sticker that peels away to reveal a SwiftUI view.
+///
+/// Drag inward, use the accessibility action, or set the binding to `true`.
+/// Set it to `false` to replace the sticker. A lifted corner can expose part
+/// of the view at rest. Keep sensitive content out of the hierarchy until authorized.
+///
+/// ```swift
+/// PeelRevealView(isRevealed: $revealed, revealLabel: Text("Reveal code")) {
+///     Text("UNVEIL20").frame(maxWidth: .infinity, minHeight: 160)
+/// }
+/// ```
+@MainActor
+public struct PeelRevealView<Content: View, Cover: View>: View {
+    @Binding private var position: Double
+    private let style: PeelStyle
+    private let anchor: PeelAnchor
+    private let threshold: Double
+    private let cornerRadius: CGFloat
+    private let animation: Animation?
+    private let hapticsEnabled: Bool
+    private let revealLabel: Text
+    private let content: Content
+    private let cover: Cover
+
+    /// Creates a sticker controlled by a Boolean binding.
+    ///
+    /// - Parameters:
+    ///   - isRevealed: Whether the sticker is off. Set to false to cover the view again.
+    ///   - style: A rounded curl by default. Choose `.fold` for a sharp crease.
+    ///   - anchor: Where to start peeling. Defaults to the nearest corner at touch-down.
+    ///   - revealThreshold: Inward drag as a fraction of the card span along the pull.
+    ///     Release at or beyond this fraction to open. Values outside (0, 1] use 0.38.
+    ///   - cornerRadius: Corner radius of the card and its folded back in points.
+    ///     Use zero for square corners. Invalid values use 24.
+    ///   - revealAnimation: Animation for opening and resetting. Pass `nil` for instant changes.
+    ///     Reduce Motion disables automatic animations.
+    ///   - hapticsEnabled: Request success feedback on opening. Defaults to false.
+    ///   - revealLabel: VoiceOver action label while covered. Avoid including the hidden value.
+    ///   - content: The view underneath. Its layout determines the card size.
+    ///   - cover: Decorative SwiftUI artwork. Defaults to ``PeelCover``. Use an opaque
+    ///     background to conceal the content. UIKit-backed views may not render in the shader.
+    public init(
+        isRevealed: Binding<Bool>,
+        style: PeelStyle = .curl(),
+        anchor: PeelAnchor = .automatic,
+        revealThreshold: Double = 0.38,
+        cornerRadius: CGFloat = 24,
+        revealAnimation: Animation? = .easeInOut(duration: 0.52),
+        hapticsEnabled: Bool = false,
+        revealLabel: Text = Text("Reveal content"),
+        @ViewBuilder content: () -> Content,
+        @ViewBuilder cover: () -> Cover = { PeelCover() }
+    ) {
+        self.init(
+            position: Binding(
+                get: { isRevealed.wrappedValue ? 1 : 0 },
+                set: { isRevealed.wrappedValue = $0 == 1 }
+            ),
+            style: style, anchor: anchor, revealThreshold: revealThreshold,
+            cornerRadius: cornerRadius, revealAnimation: revealAnimation,
+            hapticsEnabled: hapticsEnabled, revealLabel: revealLabel,
+            content: content, cover: cover
+        )
+    }
+
+    /// Creates a sticker that can also be positioned by a slider.
+    ///
+    /// - Parameters:
+    ///   - position: Resting position from 0 (covered) to 1 (open). A short drag
+    ///     returns here. A completed drag writes 1. This binding does not track the finger.
+    ///     Values are clamped for display. Nonfinite values display the closed sticker.
+    ///   - style: A rounded curl by default. Choose `.fold` for a sharp crease.
+    ///   - anchor: Where to start peeling. Defaults to the nearest corner at touch-down.
+    ///   - revealThreshold: Inward drag as a fraction of the card span along the pull.
+    ///     Release at or beyond this fraction to open. Values outside (0, 1] use 0.38.
+    ///   - cornerRadius: Corner radius of the card and its folded back in points.
+    ///     Use zero for square corners. Invalid values use 24.
+    ///   - revealAnimation: Animation for opening and resetting. Pass `nil` for instant changes.
+    ///     Reduce Motion disables automatic animations.
+    ///   - hapticsEnabled: Request success feedback on opening. Defaults to false.
+    ///   - revealLabel: VoiceOver action label while covered. Avoid including the hidden value.
+    ///   - content: The view underneath. Its layout determines the card size.
+    ///   - cover: Decorative SwiftUI artwork. Defaults to ``PeelCover``. Use an opaque
+    ///     background to conceal the content. UIKit-backed views may not render in the shader.
+    public init(
+        position: Binding<Double>,
+        style: PeelStyle = .curl(),
+        anchor: PeelAnchor = .automatic,
+        revealThreshold: Double = 0.38,
+        cornerRadius: CGFloat = 24,
+        revealAnimation: Animation? = .easeInOut(duration: 0.52),
+        hapticsEnabled: Bool = false,
+        revealLabel: Text = Text("Reveal content"),
+        @ViewBuilder content: () -> Content,
+        @ViewBuilder cover: () -> Cover = { PeelCover() }
+    ) {
+        _position = position
+        self.style = style
+        self.anchor = anchor
+        threshold = revealThreshold
+        self.cornerRadius = cornerRadius.isFinite && cornerRadius >= 0
+            ? min(cornerRadius, CGFloat(Float.greatestFiniteMagnitude)) : 24
+        animation = revealAnimation
+        self.hapticsEnabled = hapticsEnabled
+        self.revealLabel = revealLabel
+        self.content = content()
+        self.cover = cover()
+    }
+
+    var progress: Double {
+        position.isFinite ? min(1, max(0, position)) : 0
+    }
+
+    public var body: some View {
+        let open = progress == 1
+        content
+            .revealInteraction(isRevealed: open)
+            .overlay {
+                PeelCoverLayer(
+                    progress: progress, reveal: { position = 1 },
+                    style: style, anchor: anchor, threshold: threshold,
+                    cornerRadius: cornerRadius, animation: animation, revealLabel: revealLabel,
+                    cover: cover
+                )
+                .id(anchor)
+            }
+            .clipShape(.rect(cornerRadius: cornerRadius, style: .circular))
+            .sensoryFeedback(.success, trigger: open) { _, revealed in
+                hapticsEnabled && revealed
+            }
+    }
+}

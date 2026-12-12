@@ -15,7 +15,7 @@ let package = Package(
         .library(name: "UnveilKit", targets: ["UnveilKit"])
     ],
     targets: [
-        .target(name: "UnveilKit"),
+        .target(name: "UnveilKit", resources: [.process("Peel/Shaders")]),
         .testTarget(name: "UnveilKitTests", dependencies: ["UnveilKit"])
     ],
     swiftLanguageModes: [.v6]
