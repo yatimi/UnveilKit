@@ -15,6 +15,15 @@ struct GalleryView: View {
                     ExampleLink("Scratch card", "Brush size and progress", "hand.draw.fill", .indigo) {
                         ScratchDemoView()
                     }
+                    ExampleLink("Metallic foil", "Tint and reflection", "sparkles", .orange) {
+                        FoilExampleView()
+                    }
+                    ExampleLink("Story spoiler", "Tap or scratch", "text.bubble.fill", .pink) {
+                        SpoilerExampleView()
+                    }
+                    ExampleLink("Hidden artwork", "Manual reveal", "mountain.2.fill", .teal) {
+                        ArtworkExampleView()
+                    }
                 }
             }
             .navigationTitle("UnveilKit")
