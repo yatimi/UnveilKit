@@ -53,7 +53,8 @@ struct ScratchCoverageTests {
 
     @Test func fullCoverageAndResetRemainBoundedAcrossCycles() throws {
         var coverage = try #require(ScratchCoverage(size: CGSize(width: 100, height: 50)))
-        let segment = try #require(ScratchSegment(from: .zero, to: .zero, radius: 200))
+        // The unbounded cell indices would overflow Int before clipping.
+        let segment = try #require(ScratchSegment(from: .zero, to: .zero, radius: 1e21))
         for _ in 0..<20 {
             #expect(coverage.progress == 0)
             coverage.apply(segment)
@@ -70,8 +71,8 @@ struct ScratchCoverageTests {
         #expect(coverage.progress == 0)
     }
 
-    @Test(arguments: [CGFloat.zero, -1, .nan, .infinity])
-    func rejectsInvalidSurfaceDimensions(_ value: CGFloat) {
+    @Test(arguments: [CGFloat.zero, .leastNonzeroMagnitude, -1, .nan, .infinity])
+    func rejectsDimensionsThatCannotFormValidCells(_ value: CGFloat) {
         #expect(ScratchCoverage(size: CGSize(width: value, height: 100)) == nil)
         #expect(ScratchCoverage(size: CGSize(width: 100, height: value)) == nil)
     }

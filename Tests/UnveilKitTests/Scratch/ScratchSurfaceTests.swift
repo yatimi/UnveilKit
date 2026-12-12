@@ -16,6 +16,9 @@ struct ScratchSurfaceTests {
         surface.configure(size: CGSize(width: 100, height: 100), displayScale: 1)
         surface.update(from: .zero, to: CGPoint(x: 100, y: 100), radius: 10)
         #expect(surface.progress > 0)
+        let scratched = try #require(surface.image)
+        #expect(try scratched.alpha(x: 50, y: 50) == 0)
+
         surface.reset()
         #expect(surface.progress == 0)
         let image = try #require(surface.image)
@@ -54,15 +57,17 @@ struct ScratchSurfaceTests {
     @Test func invalidFirstMovementDoesNotLeaveAHiddenMark() throws {
         let surface = ScratchSurface()
         surface.configure(size: CGSize(width: 100, height: 100), displayScale: 1)
-        surface.update(from: CGPoint(x: 10, y: 10), to: CGPoint(x: CGFloat.nan, y: 10), radius: 5)
+        let start = CGPoint(x: 10, y: 10)
+        surface.update(from: start, to: CGPoint(x: CGFloat.nan, y: 10), radius: 5)
         #expect(surface.progress == 0)
 
         let next = CGPoint(x: 90, y: 90)
-        surface.update(from: next, to: next, radius: 5)
+        surface.update(from: start, to: next, radius: 5)
         let expected = Double.pi * 25 / 10_000
         #expect(abs(surface.progress - expected) < 0.002)
         let image = try #require(surface.image)
         #expect(try image.alpha(x: 10, y: 10) == 255)
+        #expect(try image.alpha(x: 50, y: 50) == 255)
     }
 
     @Test func invalidLayoutClearsStorageAndValidLayoutRecovers() throws {

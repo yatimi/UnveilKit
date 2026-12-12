@@ -14,7 +14,6 @@ struct SpoilerTextMask: View {
 
     var body: some View {
         text
-            .minimumScaleFactor(0.9)
             .blur(radius: softness)
             // Zero-radius shadows boost mask alpha without filling the gaps between words.
             .shadow(color: .white, radius: 0)
