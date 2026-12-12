@@ -48,6 +48,16 @@ struct TextSpoilerTests {
         #expect(try image.alpha(x: image.width / 2, y: image.height / 2) > 0)
     }
 
+    @Test(arguments: [0.5, 1.0])
+    func maskHonorsMinimumScaleFactor(_ scale: CGFloat) throws {
+        let text = Text(verbatim: "MMMMMMMMMMMMMMMM")
+        let plain = try render(text.lineLimit(1).minimumScaleFactor(scale).frame(width: 180))
+        let mask = try render(
+            SpoilerTextMask(text: text).lineLimit(1).minimumScaleFactor(scale).frame(width: 180)
+        )
+        #expect(mask.height == plain.height)
+    }
+
     @Test(arguments: [false, true])
     func spoilersRespectTheSameLineLimitAsPlainText(revealed: Bool) throws {
         let message = Text(verbatim: "Take the long way home. There’s a little bookshop just past the bridge.")
