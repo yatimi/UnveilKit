@@ -14,9 +14,18 @@ Scratch cards, tap-to-reveal effects and text spoilers for SwiftUI.
 
 ## Installation
 
-In Xcode, choose **File → Add Package Dependencies → Add Local**. Select the
-UnveilKit folder containing [Package.swift](Package.swift) and add **UnveilKit**
-to your app target.
+In Xcode, choose **File → Add Package Dependencies** and enter the repository URL.
+
+```text
+https://github.com/yatimi/UnveilKit.git
+```
+
+Choose **Up to Next Major Version** starting at **0.1.0** and add **UnveilKit**
+to your app target. For a private repository, sign in with a GitHub account
+that has access.
+
+To use a local checkout, choose **Add Local** and select the folder containing
+[Package.swift](Package.swift).
 
 ## Scratch cards
 
