@@ -1,6 +1,6 @@
 # UnveilKit
 
-Scratch cards, tap-to-reveal effects and text spoilers for SwiftUI.
+Scratch cards, peelable stickers, tap-to-reveal effects and text spoilers for SwiftUI.
 
 **iOS 17+** · **Swift 6** · **No dependencies** · [Demo](#demo) · [MIT](LICENSE)
 
@@ -9,6 +9,7 @@ Scratch cards, tap-to-reveal effects and text spoilers for SwiftUI.
 | To reveal… | Use |
 | --- | --- |
 | A reward beneath a scratchable cover | [`ScratchRevealView`](#scratch-cards) with `FoilCover` or your own view |
+| A code under a peelable sticker | [`PeelRevealView`](#peel-stickers) |
 | Any view behind drifting particles | [`DustRevealView`](#dust) |
 | Just the text, leaving the background visible | [`.dustSpoiler` or `.scratchSpoiler`](#text-spoilers) |
 
@@ -20,9 +21,8 @@ In Xcode, choose **File → Add Package Dependencies** and enter the repository 
 https://github.com/yatimi/UnveilKit.git
 ```
 
-Choose **Up to Next Major Version** starting at **0.1.0** and add **UnveilKit**
-to your app target. For a private repository, sign in with a GitHub account
-that has access.
+Choose **Up to Next Major Version** starting at **0.2.0** and add **UnveilKit**
+to your app target.
 
 To use a local checkout, choose **Add Local** and select the folder containing
 [Package.swift](Package.swift).
@@ -62,7 +62,7 @@ struct RewardCard: View {
 }
 ```
 
-Every effect uses a Boolean binding. Set it to `true` to reveal the content
+Every effect accepts a Boolean binding. Set it to `true` to reveal the content
 or back to `false` to restore the cover. To reset a partially scratched card
 while the binding is still `false`, change the card’s `.id`. When replacing a
 message, reset the binding and use `.id(message.id)` to clear any previous strokes.
@@ -75,6 +75,52 @@ message, reset the binding and use `.id(message.id)` to clear any previous strok
 | `hapticsEnabled` | `false` | Success feedback when the card opens |
 
 Replace `FoilCover` with a gradient, an image or any custom SwiftUI cover.
+
+## Peel stickers
+
+![A rose and peach sticker curls back to reveal a discount code](Documentation/Peel.gif)
+
+The content sets the sticker size. Drag inward from any corner or set
+`revealed` to `true`. Set it back to `false` to replace the sticker.
+
+```swift
+PeelRevealView(isRevealed: $revealed, revealLabel: Text("Reveal code")) {
+    Text("UNVEIL20")
+        .font(.title.monospaced())
+        .frame(maxWidth: .infinity, minHeight: 160)
+}
+```
+
+The default sticker curls with a 16-point radius. For a sharp fold, a fixed
+edge and a custom cover, use the same binding with a second view builder.
+
+```swift
+PeelRevealView(
+    isRevealed: $revealed,
+    style: .fold,
+    anchor: .left,
+    revealThreshold: 0.5
+) {
+    Text("Free coffee").frame(maxWidth: .infinity, minHeight: 160)
+} cover: {
+    FoilCover(tint: .orange)
+        .overlay { Text("Pull right").foregroundStyle(.black) }
+}
+```
+
+| Option | Default | What it controls |
+| --- | --- | --- |
+| `style` | `.curl()` | Use `.curl(radius: 24)` for a wider highlight or `.fold` for a crease |
+| `anchor` | `.automatic` | Nearest corner at touch-down, a fixed corner, or a straight edge |
+| `revealThreshold` | 0.38 | Inward travel relative to the card span along the pull direction |
+| `cornerRadius` | 24 points | Rounding of the card and the folded back |
+| `revealAnimation` | Ease in and out | Pass `nil` for immediate changes |
+| `hapticsEnabled` | `false` | Request success feedback on opening |
+
+Use `PeelCover(startColor:endColor:)` to change the finish. Keep the cover
+opaque and decorative. The lifted corner exposes part of the content at rest.
+For a slider, use `PeelRevealView(position: $position)` with a `Double` from 0
+to 1. A short drag returns to the selected position. A completed drag sets it to 1.
 
 ## Dust
 
@@ -123,7 +169,8 @@ content after your app has granted access.
 ## Demo
 
 Open [UnveilKitDemo.xcodeproj](Examples/UnveilKitDemo/UnveilKitDemo.xcodeproj)
-in Xcode and run the **UnveilKitDemo** scheme. Explore six examples, including
+in Xcode and run the **UnveilKitDemo** scheme. Explore seven examples, including
+[peelable stickers](Examples/UnveilKitDemo/UnveilKitDemo/Peel/PeelExampleView.swift),
 [custom foil](Examples/UnveilKitDemo/UnveilKitDemo/Scratch/FoilExampleView.swift),
 [manual reveal](Examples/UnveilKitDemo/UnveilKitDemo/Scratch/ArtworkExampleView.swift)
 and a [tappable text spoiler](Examples/UnveilKitDemo/UnveilKitDemo/Dust/MessageExampleView.swift).
