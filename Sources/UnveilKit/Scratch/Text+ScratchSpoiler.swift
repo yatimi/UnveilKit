@@ -8,8 +8,14 @@
 import SwiftUI
 
 public extension Text {
-    /// Tap to reveal or scratch this text without covering its surrounding background.
-    /// Completion measures the text's rectangular layout, including line spacing.
+    /// Hides this text while preserving the background. Tap to open or scratch through the grain.
+    ///
+    /// - Parameters:
+    ///   - isRevealed: Set to true to show the text or false to restore the grain.
+    ///   - brushRadius: Radius of the scratch brush in points. Defaults to 12.
+    ///   - completion: Defaults to half the text rectangle, including line spacing. A tap always opens it.
+    ///   - color: Grain tint. Defaults to the primary foreground color.
+    ///   - revealLabel: VoiceOver action label while the text is hidden.
     @MainActor
     func scratchSpoiler(
         isRevealed: Binding<Bool>,

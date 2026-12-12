@@ -29,14 +29,18 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
     var isTextSpoiler = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Radius is in points, fixed per gesture. Invalid radii fall back to 24 points.
-    /// Progress callbacks run on the main actor. Completion defaults to manual.
-    /// Pass nil for `revealAnimation` to reveal immediately. Reduce Motion always
-    /// disables the opening animation; resetting the cover is immediate.
-    /// `revealLabel` names the covered surface for assistive technologies, even
-    /// when the cover contains only a color or decorative image.
-    /// Haptics are opt-in and requested only when the binding changes to true,
-    /// including programmatic and accessibility reveals, on supported devices.
+    /// Creates a scratchable cover over a view.
+    ///
+    /// - Parameters:
+    ///   - isRevealed: Set to true to reveal everything or false to cover it again.
+    ///   - brushRadius: Radius in points, fixed per gesture. Invalid values use 24.
+    ///   - completion: When to open automatically. Defaults to manual disclosure.
+    ///   - revealAnimation: Animation for opening. Pass nil for an instant reveal. Reset is immediate.
+    ///   - hapticsEnabled: Request success feedback on opening, including programmatic reveals.
+    ///   - revealLabel: VoiceOver action label for opening without scratching.
+    ///   - onProgressChange: Main actor callback with approximate coverage from 0 to 1. Opening reports 1.
+    ///   - content: The hidden view. Its layout determines the card size.
+    ///   - cover: The layer to scratch away. Use opaque artwork to conceal the content.
     public init(
         isRevealed: Binding<Bool>,
         brushRadius: CGFloat = 24,
@@ -81,9 +85,7 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
 
     public var body: some View {
         maskedContent
-            .disabled(!isRevealed)
-            .accessibilityHidden(!isRevealed)
-            .allowsHitTesting(isRevealed)
+            .revealInteraction(isRevealed: isRevealed)
             .overlay {
                 ScratchCoverLayer(
                     isRevealed: $isRevealed,
