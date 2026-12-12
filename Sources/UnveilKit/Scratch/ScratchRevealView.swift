@@ -26,6 +26,8 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
     private let onProgressChange: (Double) -> Void
     private let content: Content
     private let cover: Cover
+    var isTextSpoiler = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Radius is in points, fixed per gesture. Invalid radii fall back to 24 points.
     /// Progress callbacks run on the main actor. Completion defaults to manual.
@@ -58,8 +60,27 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
         self.cover = cover()
     }
 
+    @ViewBuilder
+    private var maskedContent: some View {
+        if isTextSpoiler {
+            // Reveal glyphs only under erased grain, leaving the surrounding background untouched.
+            content.mask {
+                Color.white
+                    .overlay {
+                        ScratchMaskView(image: surface.image)
+                            .opacity(isRevealed ? 0 : 1)
+                            .animation(isRevealed && !reduceMotion ? revealAnimation : nil, value: isRevealed)
+                            .blendMode(.destinationOut)
+                    }
+                    .compositingGroup()
+            }
+        } else {
+            content
+        }
+    }
+
     public var body: some View {
-        content
+        maskedContent
             .disabled(!isRevealed)
             .accessibilityHidden(!isRevealed)
             .allowsHitTesting(isRevealed)
@@ -70,7 +91,8 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
                     brushRadius: brushRadius,
                     revealAnimation: revealAnimation,
                     revealLabel: revealLabel,
-                    cover: cover
+                    cover: cover,
+                    revealsOnTap: isTextSpoiler
                 )
             }
             .clipped()
