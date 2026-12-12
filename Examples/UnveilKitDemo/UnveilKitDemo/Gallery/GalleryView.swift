@@ -33,6 +33,11 @@ struct GalleryView: View {
                         MessageExampleView()
                     }
                 }
+                Section("Peel") {
+                    ExampleLink("Peel sticker", "Fold or curl a corner", "square.on.square", .mint) {
+                        PeelExampleView()
+                    }
+                }
             }
             .navigationTitle("UnveilKit")
         }

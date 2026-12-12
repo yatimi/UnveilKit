@@ -22,12 +22,17 @@ public struct DustRevealView<Content: View>: View {
     private let revealLabel: Text
     private let content: Content
 
-    /// `background` tints the blurred material and becomes the solid cover when
-    /// Reduce Transparency is enabled. Blurred colors and silhouettes remain visible.
-    /// Set `revealsOnTap` to false for binding-only disclosure. The host owns authorization.
-    /// `isAnimated` controls drift while covered. Pass nil for `revealAnimation` for an instant reveal.
-    /// Particle dissolution takes up to one second; `revealAnimation` controls the backing fade.
-    /// Reduce Motion disables both. Inactive scenes pause covered particles and finish any dissolution.
+    /// Creates a particle cover. Blurred colors and silhouettes may remain visible.
+    ///
+    /// - Parameters:
+    ///   - isRevealed: Set to true to reveal the view or false to restore the cover immediately.
+    ///   - revealsOnTap: Set to false to open only through the binding. Provide an accessible control.
+    ///   - color: Particle tint. Defaults to white.
+    ///   - background: Tint for the blur. With Reduce Transparency, this color replaces the blur.
+    ///   - isAnimated: Whether particles drift while covered. Defaults to true.
+    ///   - revealAnimation: Fade for the backing. Particles dissolve for up to one second. Pass nil to skip both.
+    ///   - revealLabel: VoiceOver action label when tap to reveal is enabled.
+    ///   - content: The view behind the cover. Its layout determines the card size.
     public init(
         isRevealed: Binding<Bool>,
         revealsOnTap: Bool = true,
@@ -50,9 +55,7 @@ public struct DustRevealView<Content: View>: View {
 
     public var body: some View {
         content
-            .disabled(!isRevealed)
-            .accessibilityHidden(!isRevealed)
-            .allowsHitTesting(isRevealed)
+            .revealInteraction(isRevealed: isRevealed)
             .overlay {
                 DustCoverLayer(
                     isRevealed: $isRevealed, revealsOnTap: revealsOnTap, color: color, background: background,

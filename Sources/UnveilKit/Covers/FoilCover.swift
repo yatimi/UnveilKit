@@ -20,7 +20,11 @@ public struct FoilCover: View {
     private let tint: Color
     private let isAnimated: Bool
 
-    /// Animation is opt-in. The cover sizes itself to the space proposed by its host.
+    /// Creates a metallic finish that fills its proposed size.
+    ///
+    /// - Parameters:
+    ///   - tint: Base color of the foil. Defaults to gray.
+    ///   - isAnimated: Whether the highlight moves. Defaults to false. Reduce Motion pauses it.
     public init(tint: Color = .gray, isAnimated: Bool = false) {
         self.tint = tint
         self.isAnimated = isAnimated
