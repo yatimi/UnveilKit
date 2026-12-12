@@ -8,8 +8,15 @@
 import SwiftUI
 
 public extension Text {
-    /// Conceals this entire text with dust following its lines. The surrounding
-    /// background stays visible. Apply layout modifiers such as padding afterwards.
+    /// Hides this text with dust that follows its lines. Apply padding and backgrounds afterwards.
+    ///
+    /// - Parameters:
+    ///   - isRevealed: Set to true to show the text or false to hide it again.
+    ///   - revealsOnTap: Set to false to use an external accessible control.
+    ///   - color: Particle tint. Defaults to the primary foreground color.
+    ///   - isAnimated: Whether the dust drifts while covered.
+    ///   - revealAnimation: Fade for the text. Pass nil to skip the fade and particle dissolution.
+    ///   - revealLabel: VoiceOver action label while the text is hidden.
     @MainActor
     func dustSpoiler(
         isRevealed: Binding<Bool>,
@@ -41,9 +48,7 @@ private struct DustSpoiler: View {
         text
             .opacity(isRevealed ? 1 : 0)
             .animation(isRevealed && !reduceMotion ? revealAnimation : nil, value: isRevealed)
-            .disabled(!isRevealed)
-            .allowsHitTesting(isRevealed)
-            .accessibilityHidden(!isRevealed)
+            .revealInteraction(isRevealed: isRevealed)
             .overlay {
                 DustCoverLayer(
                     isRevealed: $isRevealed, revealsOnTap: revealsOnTap,
