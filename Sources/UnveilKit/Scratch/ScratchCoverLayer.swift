@@ -21,6 +21,7 @@ struct ScratchCoverLayer<Cover: View>: View {
     let revealAnimation: Animation?
     let revealLabel: Text
     let cover: Cover
+    let revealsOnTap: Bool
 
     var body: some View {
         GeometryReader { geometry in
@@ -35,6 +36,7 @@ struct ScratchCoverLayer<Cover: View>: View {
                 .contentShape(.rect)
                 .allowsHitTesting(!isRevealed)
                 .gesture(scratchGesture)
+                .simultaneousGesture(revealsOnTap ? TapGesture().onEnded { reveal() } : nil)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(revealLabel)
                 .accessibilityAddTraits(.isButton)

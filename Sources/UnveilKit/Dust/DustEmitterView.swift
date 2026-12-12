@@ -13,8 +13,9 @@ struct DustEmitterView: UIViewRepresentable {
     let isActive: Bool
     let isAnimated: Bool
     let dissolves: Bool
+    let isText: Bool
 
-    func makeUIView(context: Context) -> DustEmitterHost { DustEmitterHost(frame: .zero) }
+    func makeUIView(context: Context) -> DustEmitterHost { DustEmitterHost(isText: isText) }
 
     func updateUIView(_ uiView: DustEmitterHost, context: Context) {
         uiView.configure(

@@ -20,6 +20,7 @@ struct DustCoverLayer: View {
     let isAnimated: Bool
     let revealAnimation: Animation?
     let revealLabel: Text
+    var spoilerText: Text?
 
     var body: some View {
         Button {
@@ -27,10 +28,14 @@ struct DustCoverLayer: View {
             isRevealed = true
         } label: {
             ZStack {
-                backing
-                    .opacity(isRevealed ? 0 : 1)
-                    .animation(isRevealed && !reduceMotion ? revealAnimation : nil, value: isRevealed)
-                particles
+                if let spoilerText {
+                    particles.mask { SpoilerTextMask(text: spoilerText) }
+                } else {
+                    backing
+                        .opacity(isRevealed ? 0 : 1)
+                        .animation(isRevealed && !reduceMotion ? revealAnimation : nil, value: isRevealed)
+                    particles
+                }
             }
             .contentShape(.rect)
         }
@@ -49,7 +54,8 @@ struct DustCoverLayer: View {
             isRevealed: isRevealed,
             isActive: isVisible && scenePhase == .active && !reduceMotion,
             isAnimated: isAnimated,
-            dissolves: revealAnimation != nil
+            dissolves: revealAnimation != nil,
+            isText: spoilerText != nil
         )
     }
 

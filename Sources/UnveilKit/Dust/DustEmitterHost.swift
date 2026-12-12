@@ -26,7 +26,10 @@ final class DustEmitterHost: UIView {
         }.cgImage
     }()
 
-    override init(frame: CGRect) {
+    private let isText: Bool
+
+    init(frame: CGRect = .zero, isText: Bool = false) {
+        self.isText = isText
         super.init(frame: frame)
         isUserInteractionEnabled = false
         clipsToBounds = true
@@ -96,12 +99,14 @@ final class DustEmitterHost: UIView {
         let cell = CAEmitterCell()
         cell.contents = Self.texture
         cell.color = particleColor.cgColor
-        cell.birthRate = Float(min(2400, bounds.width * bounds.height / 35))
+        // The text mask discards particles in whitespace and between glyphs.
+        let areaPerParticle: CGFloat = isText ? 4 : 35
+        cell.birthRate = Float(min(2400, bounds.width * bounds.height / areaPerParticle))
         cell.lifetime = Float(Self.lifetime)
         cell.velocity = 0
         cell.velocityRange = 3.5
         cell.emissionRange = .pi * 2
-        cell.scale = 0.175
+        cell.scale = isText ? 0.25 : 0.175
         cell.scaleRange = 0.075
         cell.alphaRange = 0.3
         cell.alphaSpeed = -0.8
