@@ -1,0 +1,53 @@
+//
+//  FoilCover.swift
+//  UnveilKit
+//
+//  Created by Artem Zabihailo on 11.12.2026.
+//
+
+import SwiftUI
+
+/// A decorative metallic cover with an optional moving reflection.
+/// Use it in `ScratchRevealView`'s cover builder or as a standalone background.
+/// Disable animation after revealing the content, or whenever the host knows
+/// the cover is offscreen. Reduce Motion and inactive scenes use a static finish.
+@MainActor
+public struct FoilCover: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var isVisible = false
+
+    private let tint: Color
+    private let isAnimated: Bool
+
+    /// Animation is opt-in. The cover sizes itself to the space proposed by its host.
+    public init(tint: Color = .gray, isAnimated: Bool = false) {
+        self.tint = tint
+        self.isAnimated = isAnimated
+    }
+
+    public var body: some View {
+        Group {
+            if isAnimated && !reduceMotion && scenePhase == .active && isVisible {
+                TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
+                    let phase = context.date.timeIntervalSinceReferenceDate
+                        .truncatingRemainder(dividingBy: 6) / 6
+                    FoilSurface(tint: tint, highlight: 0.5 - 0.65 * cos(phase * 2 * .pi))
+                }
+            } else {
+                FoilSurface(tint: tint, highlight: 0.35)
+            }
+        }
+        .clipped()
+        .accessibilityHidden(true)
+        .onAppear { isVisible = true }
+        .onDisappear { isVisible = false }
+    }
+}
+
+#Preview {
+    FoilCover(tint: .orange)
+        .frame(width: 320, height: 220)
+        .clipShape(.rect(cornerRadius: 28))
+        .padding()
+}
