@@ -25,6 +25,14 @@ struct GalleryView: View {
                         ArtworkExampleView()
                     }
                 }
+                Section("Dust") {
+                    ExampleLink("Dust particles", "Tap to reveal", "aqi.medium", .purple) {
+                        DustExampleView()
+                    }
+                    ExampleLink("Hidden message", "Tap the text", "envelope.fill", .blue) {
+                        MessageExampleView()
+                    }
+                }
             }
             .navigationTitle("UnveilKit")
         }
