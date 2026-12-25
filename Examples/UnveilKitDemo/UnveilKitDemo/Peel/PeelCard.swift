@@ -12,6 +12,8 @@ struct PeelCard: View {
     let anchor: PeelAnchor
     let style: PeelStyle
     let colors: (Color, Color)
+    let controlLayout: AnyLayout
+
     @State private var position = 0.0
 
     var body: some View {
@@ -44,7 +46,7 @@ struct PeelCard: View {
                     }
             }
 
-            HStack {
+            controlLayout {
                 Slider(value: $position, in: 0...1) { Text("Peel position") }
                 Button(
                     position == 1 ? "Reset" : "Reveal",
