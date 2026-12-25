@@ -76,6 +76,14 @@ message, reset the binding and use `.id(message.id)` to clear any previous strok
 
 Replace `FoilCover` with a gradient, an image or any custom SwiftUI cover.
 
+### Scrolling and dragging
+
+In a scrollable view, swipe along the scroll direction to move the list.
+To scratch or peel in that direction, hold briefly before dragging. You can
+also drag across the scroll direction without waiting. A drag starts after
+24 points of movement, including outside scroll views. Tap a scratch card
+to erase one brush mark, or tap a scratch spoiler to reveal the whole text.
+
 ## Peel stickers
 
 ![A rose and peach sticker curls back to reveal a discount code](Documentation/Peel.gif)

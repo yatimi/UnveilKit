@@ -37,7 +37,7 @@ struct PeelCard: View {
             } cover: {
                 PeelCover(startColor: colors.0, endColor: colors.1)
                     .overlay {
-                        Label("Peel to reveal", systemImage: "hand.draw.fill")
+                        Label("Hold and peel", systemImage: "hand.draw.fill")
                             .font(.headline)
                             .foregroundStyle(.black)
                             .padding(20)
