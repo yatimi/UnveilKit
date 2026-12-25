@@ -11,7 +11,12 @@ import Observation
 @MainActor
 @Observable
 final class ScratchSurface {
-    private(set) var image: CGImage?
+    // A render can consume several samples. Both text and cover share one snapshot.
+    var image: CGImage? {
+        access(keyPath: \.image)
+        return mask?.snapshot()
+    }
+
     private(set) var progress: Double = 0
 
     @ObservationIgnored private var mask: ScratchMask?
@@ -35,8 +40,7 @@ final class ScratchSurface {
 
     func reset() {
         stroke.interrupt()
-        mask = nil
-        image = nil
+        withMutation(keyPath: \.image) { mask = nil }
         coverage = nil
         progress = 0
     }
@@ -54,8 +58,7 @@ final class ScratchSurface {
             self.coverage = coverage
         }
 
-        mask?.erase(segment)
-        image = mask?.snapshot()
+        withMutation(keyPath: \.image) { mask?.erase(segment) }
         coverage?.apply(segment)
         progress = coverage?.progress ?? 0
     }

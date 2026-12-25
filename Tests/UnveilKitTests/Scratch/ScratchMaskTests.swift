@@ -5,7 +5,7 @@
 //  Created by Artem Zabihailo on 10.12.2026.
 //
 
-import CoreGraphics
+import SwiftUI
 import Testing
 @testable import UnveilKit
 
@@ -13,6 +13,7 @@ struct ScratchMaskTests {
     @Test func erasesAtTheTouchLocationAndKeepsEarlierSnapshotsUnchanged() throws {
         let mask = try #require(ScratchMask(size: CGSize(width: 100, height: 100), displayScale: 1))
         let before = try #require(mask.snapshot())
+        #expect(mask.snapshot() === before)
         let segment = try #require(ScratchSegment(
             from: CGPoint(x: 10, y: 20), to: CGPoint(x: 80, y: 20), radius: 5
         ))
@@ -24,12 +25,18 @@ struct ScratchMaskTests {
         #expect(try after.alpha(x: 40, y: 28) == 255)
     }
 
+    @MainActor
     @Test func aStationaryTouchErasesARoundImpression() throws {
         let mask = try #require(ScratchMask(size: CGSize(width: 100, height: 100), displayScale: 1))
         mask.erase(try #require(ScratchSegment(
             from: CGPoint(x: 50, y: 50), to: CGPoint(x: 50, y: 50), radius: 10
         )))
-        let image = try #require(mask.snapshot())
+        let renderer = ImageRenderer(content:
+            Color.red.frame(width: 100, height: 100).mask {
+                ScratchMaskView(image: mask.snapshot(), isRevealed: false, animation: nil)
+            }
+        )
+        let image = try #require(renderer.cgImage)
         #expect(try image.alpha(x: 50, y: 50) == 0)
         #expect(try image.alpha(x: 58, y: 58) == 255)
     }
@@ -39,7 +46,7 @@ struct ScratchMaskTests {
         let image = try #require(mask.snapshot())
         #expect(image.width == 1024)
         #expect(image.height == 512)
-        #expect(image.bytesPerRow * image.height <= 4 * 1024 * 1024)
+        #expect(image.bytesPerRow * image.height <= 1024 * 1024)
     }
 
     @Test(arguments: [CGFloat.zero, -1, .nan, .infinity])
