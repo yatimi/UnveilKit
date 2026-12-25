@@ -70,7 +70,18 @@ final class DustEmitterHost: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         // Keep the existing particles alive during a resize while dissolving.
-        if !revealed, emitter?.bounds.size != bounds.size {
+        guard !revealed, emitter?.bounds.size != bounds.size else { return }
+        guard !bounds.isEmpty else {
+            stop()
+            return
+        }
+        // A paused field cannot emit particles into newly visible space.
+        if let emitter, emitter.speed != 0 {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            resize(emitter)
+            CATransaction.commit()
+        } else {
             rebuild()
         }
     }
@@ -91,6 +102,15 @@ final class DustEmitterHost: UIView {
         emitter = nil
     }
 
+    private func resize(_ emitter: CAEmitterLayer) {
+        emitter.frame = bounds
+        emitter.emitterPosition = CGPoint(x: emitter.bounds.midX, y: emitter.bounds.midY)
+        emitter.emitterSize = bounds.size
+        // Text masks discard particles in whitespace and between glyphs.
+        let areaPerParticle: CGFloat = isText ? 4 : 35
+        emitter.birthRate = Float(min(2400, bounds.width * bounds.height / areaPerParticle))
+    }
+
     private func rebuild() {
         stop()
         guard !bounds.isEmpty else { return }
@@ -99,9 +119,7 @@ final class DustEmitterHost: UIView {
         let cell = CAEmitterCell()
         cell.contents = Self.texture
         cell.color = particleColor.cgColor
-        // The text mask discards particles in whitespace and between glyphs.
-        let areaPerParticle: CGFloat = isText ? 4 : 35
-        cell.birthRate = Float(min(2400, bounds.width * bounds.height / areaPerParticle))
+        cell.birthRate = 1
         cell.lifetime = Float(Self.lifetime)
         cell.velocity = 0
         cell.velocityRange = 3.5
@@ -110,9 +128,7 @@ final class DustEmitterHost: UIView {
         cell.scaleRange = 0.075
         cell.alphaRange = 0.3
         cell.alphaSpeed = -0.8
-        emitter.frame = bounds
-        emitter.emitterPosition = CGPoint(x: bounds.midX, y: bounds.midY)
-        emitter.emitterSize = bounds.size
+        resize(emitter)
         emitter.emitterShape = .rectangle
         emitter.emitterMode = .surface
         emitter.emitterCells = [cell]

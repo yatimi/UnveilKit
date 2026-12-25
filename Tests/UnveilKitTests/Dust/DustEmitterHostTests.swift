@@ -30,17 +30,33 @@ struct DustEmitterHostTests {
         host.update(revealed: false)
         let layer = try #require(host.particles.first)
         let cell = try #require(layer.emitterCells?.first)
-        #expect(cell.birthRate == 1000)
+        #expect(layer.birthRate * cell.birthRate == 1000)
         #expect(cell.velocity == 0)
         #expect(cell.yAcceleration == 0)
         #expect(cell.emissionRange == .pi * 2)
         #expect(layer.timeOffset == Double(cell.lifetime))
 
+        let window = UIWindow()
+        window.addSubview(host)
+        defer { host.removeFromSuperview() }
+        host.resize(to: CGSize(width: 350, height: 200))
+        #expect(host.particles.first === layer)
+        #expect(layer.emitterSize == host.bounds.size)
+        #expect(layer.emitterPosition == CGPoint(x: 175, y: 100))
+        #expect(layer.birthRate * cell.birthRate == 2000)
+
+        host.update(revealed: false, animated: false)
+        host.resize(to: CGSize(width: 420, height: 200))
+        #expect(host.particles.first !== layer)
+        #expect(host.particles.first?.speed == 0)
+        #expect(host.particles.first?.timeOffset == DustEmitterHost.lifetime)
+        withExtendedLifetime(window) {}
+
         host.resize(to: .zero)
         #expect(host.particles.isEmpty)
         host.resize(to: CGSize(width: 1024, height: 768))
         #expect(host.particles.count == 1)
-        #expect(host.particles.first?.emitterCells?.first?.birthRate == 2400)
+        #expect(host.particles.first?.birthRate == 2400)
         #expect(layer.superlayer == nil)
     }
 
@@ -87,7 +103,7 @@ struct DustEmitterHostTests {
             #expect(host.particles.count == 1)
         }
         let restored = try #require(host.particles.first)
-        #expect(restored.birthRate == 1)
+        #expect(restored.birthRate == 1000)
         #expect(restored.speed == 1)
         let deadline = ContinuousClock.now + .seconds(3)
         while !other.particles.isEmpty && ContinuousClock.now < deadline {
