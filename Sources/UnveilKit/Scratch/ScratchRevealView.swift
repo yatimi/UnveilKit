@@ -83,6 +83,10 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
         }
     }
 
+    private var revealState: ScratchRevealState {
+        ScratchRevealState(isRevealed: isRevealed, progress: surface.progress, completion: completion)
+    }
+
     public var body: some View {
         maskedContent
             .revealInteraction(isRevealed: isRevealed)
@@ -98,34 +102,16 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
                 )
             }
             .clipped()
-            .onChange(of: surface.progress) {
-                guard !isRevealed else { return }
-                if completion.shouldReveal(progress: surface.progress) {
-                    isRevealed = true
-                } else {
-                    onProgressChange(surface.progress)
-                }
-            }
-            .onChange(of: completion) {
-                if !isRevealed && completion.shouldReveal(progress: surface.progress) {
-                    isRevealed = true
-                }
-            }
             .sensoryFeedback(.success, trigger: isRevealed) { wasRevealed, revealed in
                 hapticsEnabled && !wasRevealed && revealed
             }
-            .onChange(of: isRevealed, initial: true) { wasRevealed, isRevealed in
-                if isRevealed {
-                    surface.endStroke()
-                    onProgressChange(1)
-                } else if wasRevealed {
-                    // A nonzero progress change already delivers the reset callback.
-                    let needsCallback = surface.progress == 0
-                    surface.reset()
-                    if needsCallback { onProgressChange(0) }
-                } else {
-                    onProgressChange(surface.progress)
-                }
+            .onChange(of: revealState, initial: true) { previous, current in
+                current.apply(
+                    from: previous,
+                    to: surface,
+                    reveal: { isRevealed = true },
+                    onProgressChange: onProgressChange
+                )
             }
     }
 }
