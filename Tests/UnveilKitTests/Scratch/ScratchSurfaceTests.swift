@@ -21,10 +21,33 @@ struct ScratchSurfaceTests {
 
         surface.reset()
         #expect(surface.progress == 0)
+        #expect(surface.image == nil)
+        let point = CGPoint(x: 10, y: 90)
+        surface.update(from: point, to: point, radius: 5)
         let image = try #require(surface.image)
         #expect(image.width == 100)
         #expect(image.height == 100)
         #expect(try image.alpha(x: 50, y: 50) == 255)
+    }
+
+    @Test func maskAllocationRetriesWithoutJoiningMissedSamples() throws {
+        var attempts = 0
+        let surface = ScratchSurface { size, scale in
+            attempts += 1
+            return attempts == 1 ? nil : ScratchMask(size: size, displayScale: scale)
+        }
+        surface.configure(size: CGSize(width: 100, height: 100), displayScale: 1)
+        #expect(attempts == 0)
+        let start = CGPoint(x: 10, y: 10)
+        surface.update(from: start, to: start, radius: 5)
+        #expect(surface.image == nil)
+        #expect(surface.progress == 0)
+
+        surface.update(from: start, to: CGPoint(x: 90, y: 90), radius: 5)
+        let image = try #require(surface.image)
+        #expect(try image.alpha(x: 50, y: 50) == 255)
+        #expect(try image.alpha(x: 90, y: 90) == 0)
+        #expect(surface.progress > 0)
     }
 
     @Test func unchangedLayoutPreservesProgressButResizeStartsANewCycle() {
@@ -70,7 +93,7 @@ struct ScratchSurfaceTests {
         #expect(try image.alpha(x: 50, y: 50) == 255)
     }
 
-    @Test func invalidLayoutClearsStorageAndValidLayoutRecovers() throws {
+    @Test func invalidLayoutClearsStorageAndValidLayoutRecovers() {
         let surface = ScratchSurface()
         let size = CGSize(width: 100, height: 100)
         surface.configure(size: size, displayScale: 1)
@@ -82,21 +105,26 @@ struct ScratchSurfaceTests {
         #expect(surface.progress == 0)
 
         surface.configure(size: size, displayScale: 1)
-        _ = try #require(surface.image)
         surface.update(from: CGPoint(x: 90, y: 90), to: CGPoint(x: 90, y: 90), radius: 5)
         #expect(abs(surface.progress - Double.pi * 25 / 10_000) < 0.002)
     }
 
-    @Test func resetDuringStrokeDoesNotConnectToPreviousPoint() throws {
+    @Test(arguments: [false, true])
+    func interruptedStrokeDoesNotBridgeTheGap(reset: Bool) throws {
         let surface = ScratchSurface()
         surface.configure(size: CGSize(width: 100, height: 100), displayScale: 1)
         surface.update(from: CGPoint(x: 10, y: 10), to: CGPoint(x: 20, y: 20), radius: 5)
-        surface.reset()
+        let previous = surface.progress
+        if reset {
+            surface.reset()
+        } else {
+            surface.interruptStroke()
+        }
         let next = CGPoint(x: 90, y: 90)
         surface.update(from: CGPoint(x: 10, y: 10), to: next, radius: 5)
         let image = try #require(surface.image)
         #expect(try image.alpha(x: 50, y: 50) == 255)
-        #expect(abs(surface.progress - Double.pi * 25 / 10_000) < 0.002)
+        let added = surface.progress - (reset ? 0 : previous)
+        #expect(abs(added - Double.pi * 25 / 10_000) < 0.002)
     }
-
 }

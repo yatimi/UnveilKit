@@ -10,8 +10,12 @@ import SwiftUI
 /// A sticker that peels away to reveal a SwiftUI view.
 ///
 /// Drag inward, use the accessibility action, or set the binding to `true`.
-/// Set it to `false` to replace the sticker. A lifted corner can expose part
-/// of the view at rest. Keep sensitive content out of the hierarchy until authorized.
+/// Set it to `false` to replace the sticker. Drag recognition starts after
+/// 24 points of movement, even for a smaller release threshold. In a scroll
+/// view, hold briefly before peeling along the scroll direction.
+///
+/// A lifted corner can expose part of the view at rest. Keep sensitive
+/// content out of the hierarchy until authorized.
 ///
 /// ```swift
 /// PeelRevealView(isRevealed: $revealed, revealLabel: Text("Reveal code")) {

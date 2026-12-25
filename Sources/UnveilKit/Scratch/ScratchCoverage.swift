@@ -8,7 +8,7 @@
 import CoreGraphics
 
 /// Estimates the union of hard-edged brush strokes over a rectangular surface.
-/// Each equal-area cell contributes once when its center is covered. This is not a
+/// Each equal-area cell contributes once when its sample is covered. This is not a
 /// pixel mask: subcell strokes may be missed, and feathered alpha is not represented.
 /// Size and resolution stay fixed for a cycle; create a new grid after a layout change.
 struct ScratchCoverage {
@@ -21,11 +21,19 @@ struct ScratchCoverage {
     private let cellWidth: CGFloat
     private let cellHeight: CGFloat
 
+    // A regular grid can count a thin stroke as an entire row or miss it.
+    // Golden-ratio offsets spread samples across each axis and stay fixed across strokes.
+    private static let offsets: [CGFloat] = (0..<1024).map { index in
+        let phase = 0.5 + CGFloat(index) * (CGFloat(5).squareRoot() - 1) / 2
+        return phase - phase.rounded(.down)
+    }
+
     /// Caps storage at 1,048,576 cells. Choose resolution for the surface's aspect ratio.
     init?(size: CGSize, columns: Int = 128, rows: Int = 128) {
         guard size.width.isFinite, size.height.isFinite,
               size.width > 0, size.height > 0,
-              (1...1024).contains(columns), (1...1024).contains(rows) else { return nil }
+              (1...Self.offsets.count).contains(columns),
+              (1...Self.offsets.count).contains(rows) else { return nil }
         let cellWidth = size.width / CGFloat(columns)
         let cellHeight = size.height / CGFloat(rows)
         guard cellWidth > 0, cellHeight > 0 else { return nil }
@@ -55,14 +63,15 @@ struct ScratchCoverage {
         let lastRow = min(rows - 1, Int(maxY / cellHeight))
 
         for row in firstRow...lastRow {
+            let offsetX = Self.offsets[row]
             for column in firstColumn...lastColumn {
                 let index = row * columns + column
                 guard covered[index] == false else { continue }
-                let center = CGPoint(
-                    x: (CGFloat(column) + 0.5) * cellWidth,
-                    y: (CGFloat(row) + 0.5) * cellHeight
+                let sample = CGPoint(
+                    x: (CGFloat(column) + offsetX) * cellWidth,
+                    y: (CGFloat(row + 1) - Self.offsets[column]) * cellHeight
                 )
-                if segment.contains(center) {
+                if segment.contains(sample) {
                     covered[index] = true
                     coveredCount += 1
                 }

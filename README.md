@@ -22,7 +22,7 @@ https://github.com/yatimi/UnveilKit.git
 ```
 
 Choose **Up to Next Major Version** starting at **0.2.0** and add **UnveilKit**
-to your app target.
+to your app target. The scrolling behavior described below requires 0.2.1 or later.
 
 To use a local checkout, choose **Add Local** and select the folder containing
 [Package.swift](Package.swift).
@@ -50,7 +50,7 @@ struct RewardCard: View {
                     .font(.title.bold())
                     .frame(maxWidth: .infinity, minHeight: 180)
             } cover: {
-                FoilCover(tint: .orange, isAnimated: !revealed)
+                FoilCover(tint: .orange, isAnimated: true)
             }
             .clipShape(.rect(cornerRadius: 24))
 
@@ -74,7 +74,18 @@ message, reset the binding and use `.id(message.id)` to clear any previous strok
 | `onProgressChange` | No action | Reports approximate coverage while scratching and 1 when fully revealed |
 | `hapticsEnabled` | `false` | Success feedback when the card opens |
 
+If your binding rejects automatic opening, progress updates continue. The card
+waits for the next threshold crossing before requesting another reveal.
+
 Replace `FoilCover` with a gradient, an image or any custom SwiftUI cover.
+
+### Scrolling and dragging
+
+In a scrollable view, swipe along the scroll direction to move the list.
+To scratch or peel in that direction, hold briefly before dragging. You can
+also drag across the scroll direction without waiting. A drag starts after
+24 points of movement, including outside scroll views. Tap a scratch card
+to erase one brush mark, or tap a scratch spoiler to reveal the whole text.
 
 ## Peel stickers
 
@@ -116,6 +127,9 @@ PeelRevealView(
 | `cornerRadius` | 24 points | Rounding of the card and the folded back |
 | `revealAnimation` | Ease in and out | Pass `nil` for immediate changes |
 | `hapticsEnabled` | `false` | Request success feedback on opening |
+
+Lowering `revealThreshold` changes when a recognized drag opens the sticker.
+The [24-point drag minimum](#scrolling-and-dragging) still applies.
 
 Use `PeelCover(startColor:endColor:)` to change the finish. Keep the cover
 opaque and decorative. The lifted corner exposes part of the content at rest.
@@ -160,8 +174,8 @@ Text("Look under the bridge.")
 
 Give VoiceOver a descriptive `revealLabel` so people can open a cover without
 scratching. If you disable tap-to-reveal, provide an accessible external control.
-Reduce Motion disables animations. Reduce Transparency replaces the dust
-blur with the color you set for `background`.
+Reduce Motion disables animations. With Reduce Transparency, `DustRevealView` draws
+your `background` color over an opaque dark base instead of using blur.
 
 **Privacy** · Covered content stays in the view hierarchy. Only supply sensitive
 content after your app has granted access.

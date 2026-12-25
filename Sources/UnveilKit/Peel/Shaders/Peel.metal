@@ -21,15 +21,21 @@ static float paperEdge(float2 p, float2 size, float corner) {
     float2 axis = dot(pull, pull) > 0.001f ? normalize(pull) : float2(0.f, -1.f);
     float span = dot(abs(axis), size);
     float distance = dot(p - size * 0.5f, axis) + span * 0.5f;
-    float travel = mix(min(length(pull), 2.f * span), 2.f * span + 12.f, progress);
-    float r = min(radius, travel * 0.24f);
+    // The leading edge is fold - r. Solve for the travel at which it reaches
+    // the opposite edge, accounting for the radius limit on short pulls.
+    constexpr float bend = M_PI_F - 2.f;
+    constexpr float tightness = 0.24f;
+    float endRadius = min(radius, 2.f * span * tightness / (1.f + bend * tightness));
+    float endTravel = 2.f * span - bend * endRadius;
+    float travel = mix(min(length(pull), endTravel), endTravel, progress);
+    float r = min(radius, travel * tightness);
 
     // In a half turn the sheet spends pi*r points on the cylinder.
     // The part on the back travels in the opposite direction.
     float fold = (travel + M_PI_F * r) * 0.5f;
     float d = distance - fold;
     if (d < -r) {
-        half shadow = 0.30h * half(exp((d + r) / 8.f));
+        half shadow = 0.30h * half(exp((d + r) / 8.f) * saturate((1.f - progress) * 10.f));
         return half4(0.h, 0.h, 0.h, shadow);
     }
 

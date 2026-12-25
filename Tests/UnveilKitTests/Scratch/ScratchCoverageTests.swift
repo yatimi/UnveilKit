@@ -65,6 +65,17 @@ struct ScratchCoverageTests {
         #expect(coverage.progress == 0)
     }
 
+    @Test(arguments: [2, 4])
+    func thinParallelStrokesTrackAreaRegardlessOfGridAlignment(offset: Int) throws {
+        var coverage = try #require(ScratchCoverage(size: CGSize(width: 1024, height: 1024)))
+        for y in stride(from: offset, to: 1024, by: 8) {
+            let line = try #require(ScratchSegment(from: CGPoint(x: 0, y: y), to: CGPoint(x: 1024, y: y), radius: 1))
+            coverage.apply(line)
+        }
+        // Two points erased per eight-point strip, between or through the old cell centers.
+        #expect(abs(coverage.progress - 0.25) < 0.01)
+    }
+
     @Test func sampleResolutionIsAnExplicitApproximation() throws {
         var coverage = try #require(ScratchCoverage(size: CGSize(width: 100, height: 100), columns: 1, rows: 1))
         coverage.apply(try #require(ScratchSegment(from: CGPoint(x: 10, y: 10), to: CGPoint(x: 10, y: 10), radius: 1)))

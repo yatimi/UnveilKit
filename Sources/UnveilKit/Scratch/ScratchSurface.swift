@@ -11,7 +11,12 @@ import Observation
 @MainActor
 @Observable
 final class ScratchSurface {
-    private(set) var image: CGImage?
+    // A render can consume several samples. Both text and cover share one snapshot.
+    var image: CGImage? {
+        access(keyPath: \.image)
+        return mask?.snapshot()
+    }
+
     private(set) var progress: Double = 0
 
     @ObservationIgnored private var mask: ScratchMask?
@@ -20,33 +25,46 @@ final class ScratchSurface {
     @ObservationIgnored private var size = CGSize.zero
     @ObservationIgnored private var displayScale: CGFloat = 0
 
+    private let makeMask: (CGSize, CGFloat) -> ScratchMask?
+
+    init(makeMask: @escaping (CGSize, CGFloat) -> ScratchMask? = ScratchMask.init) {
+        self.makeMask = makeMask
+    }
+
     func configure(size: CGSize, displayScale: CGFloat) {
         guard self.size != size || self.displayScale != displayScale else { return }
         self.size = size
         self.displayScale = displayScale
-        stroke.interrupt()
-        mask = ScratchMask(size: size, displayScale: displayScale)
-        coverage = ScratchCoverage(size: size)
-        image = mask?.snapshot()
-        progress = 0
+        reset()
     }
 
     func reset() {
         stroke.interrupt()
-        mask?.reset()
-        coverage?.reset()
-        image = mask?.snapshot()
+        withMutation(keyPath: \.image) { mask = nil }
+        coverage = nil
         progress = 0
     }
 
     func update(from start: CGPoint, to point: CGPoint, radius: CGFloat) {
-        guard let mask, coverage != nil,
-              let segment = stroke.update(from: start, to: point, radius: radius) else { return }
-        guard segment.bounds.intersects(CGRect(origin: .zero, size: size)) else { return }
-        mask.erase(segment)
+        guard let segment = stroke.update(from: start, to: point, radius: radius),
+              segment.bounds.intersects(CGRect(origin: .zero, size: size)) else { return }
+
+        if mask == nil {
+            guard let mask = makeMask(size, displayScale), let coverage = ScratchCoverage(size: size) else {
+                stroke.interrupt()
+                return
+            }
+            self.mask = mask
+            self.coverage = coverage
+        }
+
+        withMutation(keyPath: \.image) { mask?.erase(segment) }
         coverage?.apply(segment)
-        image = mask.snapshot()
         progress = coverage?.progress ?? 0
+    }
+
+    func interruptStroke() {
+        stroke.interrupt()
     }
 
     func endStroke() {

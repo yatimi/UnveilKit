@@ -8,6 +8,11 @@
 import SwiftUI
 
 /// A rectangular scratch surface with caller-provided content and cover.
+///
+/// Tap to erase one brush mark. A drag starts after 24 points of movement
+/// and includes the path from touch-down. In a scroll view, hold briefly
+/// before scratching along the scroll direction.
+///
 /// Setting `isRevealed` to true removes the cover; setting it back resets it.
 /// Change the view's identity to reset a partially scratched surface.
 /// Layout size or display-scale changes also reset partial progress.
@@ -27,7 +32,6 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
     private let content: Content
     private let cover: Cover
     var isTextSpoiler = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Creates a scratchable cover over a view.
     ///
@@ -71,16 +75,22 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
             content.mask {
                 Color.white
                     .overlay {
-                        ScratchMaskView(image: surface.image)
-                            .opacity(isRevealed ? 0 : 1)
-                            .animation(isRevealed && !reduceMotion ? revealAnimation : nil, value: isRevealed)
-                            .blendMode(.destinationOut)
+                        ScratchMaskView(
+                            image: surface.image,
+                            isRevealed: isRevealed,
+                            animation: revealAnimation
+                        )
+                        .blendMode(.destinationOut)
                     }
                     .compositingGroup()
             }
         } else {
             content
         }
+    }
+
+    private var revealState: ScratchRevealState {
+        ScratchRevealState(isRevealed: isRevealed, progress: surface.progress, completion: completion)
     }
 
     public var body: some View {
@@ -98,34 +108,19 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
                 )
             }
             .clipped()
-            .onChange(of: surface.progress) {
-                guard !isRevealed else { return }
-                if completion.shouldReveal(progress: surface.progress) {
-                    isRevealed = true
-                } else {
-                    onProgressChange(surface.progress)
-                }
-            }
-            .onChange(of: completion) {
-                if !isRevealed && completion.shouldReveal(progress: surface.progress) {
-                    isRevealed = true
-                }
-            }
             .sensoryFeedback(.success, trigger: isRevealed) { wasRevealed, revealed in
                 hapticsEnabled && !wasRevealed && revealed
             }
-            .onChange(of: isRevealed, initial: true) { wasRevealed, isRevealed in
-                if isRevealed {
-                    surface.endStroke()
-                    onProgressChange(1)
-                } else if wasRevealed {
-                    // A nonzero progress change already delivers the reset callback.
-                    let needsCallback = surface.progress == 0
-                    surface.reset()
-                    if needsCallback { onProgressChange(0) }
-                } else {
-                    onProgressChange(surface.progress)
-                }
+            .onChange(of: revealState, initial: true) { previous, current in
+                current.apply(
+                    from: previous,
+                    to: surface,
+                    requestReveal: {
+                        isRevealed = true
+                        return isRevealed
+                    },
+                    onProgressChange: onProgressChange
+                )
             }
     }
 }

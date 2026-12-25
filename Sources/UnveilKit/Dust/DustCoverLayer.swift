@@ -31,7 +31,7 @@ struct DustCoverLayer: View {
                 if let spoilerText {
                     particles.mask { SpoilerTextMask(text: spoilerText) }
                 } else {
-                    backing
+                    DustBacking(tint: background, reduceTransparency: reduceTransparency)
                         .opacity(isRevealed ? 0 : 1)
                         .animation(isRevealed && !reduceMotion ? revealAnimation : nil, value: isRevealed)
                     particles
@@ -57,17 +57,6 @@ struct DustCoverLayer: View {
             dissolves: revealAnimation != nil,
             isText: spoilerText != nil
         )
-    }
-
-    @ViewBuilder
-    private var backing: some View {
-        if reduceTransparency {
-            background
-        } else {
-            Rectangle()
-                .fill(.regularMaterial)
-                .overlay { background.opacity(0.25) }
-        }
     }
 }
 

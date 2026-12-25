@@ -9,7 +9,6 @@ import SwiftUI
 
 @MainActor
 struct ScratchCoverLayer<Cover: View>: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.displayScale) private var displayScale
@@ -26,21 +25,25 @@ struct ScratchCoverLayer<Cover: View>: View {
     var body: some View {
         GeometryReader { geometry in
             cover
+                .environment(\.isRevealCoverHidden, isRevealed)
                 .frame(width: geometry.size.width, height: geometry.size.height)
-                .mask { ScratchMaskView(image: surface.image) }
-                .opacity(isRevealed ? 0 : 1)
-                .animation(
-                    isRevealed && !reduceMotion ? revealAnimation : nil,
-                    value: isRevealed
-                )
+                .mask {
+                    ScratchMaskView(
+                        image: surface.image,
+                        isRevealed: isRevealed,
+                        animation: revealAnimation
+                    )
+                }
                 .contentShape(.rect)
                 .allowsHitTesting(!isRevealed)
-                .gesture(scratchGesture)
-                .simultaneousGesture(revealsOnTap ? TapGesture().onEnded { reveal() } : nil)
+                .revealDrag(isDragging: $isDragging, onChanged: scratch) { _ in
+                    surface.endStroke()
+                }
+                .gesture(SpatialTapGesture().onEnded { tap(at: $0.location) })
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(revealLabel)
                 .accessibilityAddTraits(.isButton)
-                .accessibilityAction { reveal() }
+                .accessibilityAction { if interactive { isRevealed = true } }
                 .accessibilityHidden(isRevealed)
                 .onChange(of: geometry.size, initial: true) {
                     surface.configure(size: geometry.size, displayScale: displayScale)
@@ -53,26 +56,28 @@ struct ScratchCoverLayer<Cover: View>: View {
             if !isDragging { surface.endStroke() }
         }
         .onChange(of: isEnabled) {
-            if !isEnabled { surface.endStroke() }
+            if !isEnabled { surface.interruptStroke() }
         }
         .onChange(of: scenePhase) {
-            if scenePhase != .active { surface.endStroke() }
+            if scenePhase != .active { surface.interruptStroke() }
         }
         .onDisappear { surface.endStroke() }
     }
 
-    private func reveal() {
-        guard isEnabled, scenePhase == .active, !isRevealed else { return }
-        isRevealed = true
+    private var interactive: Bool { isEnabled && scenePhase == .active && !isRevealed }
+
+    private func tap(at point: CGPoint) {
+        guard interactive else { return }
+        if revealsOnTap {
+            isRevealed = true
+        } else {
+            surface.update(from: point, to: point, radius: brushRadius)
+            surface.endStroke()
+        }
     }
 
-    private var scratchGesture: some Gesture {
-        DragGesture(minimumDistance: 0)
-            .updating($isDragging) { _, isDragging, _ in isDragging = true }
-            .onChanged { value in
-                guard isEnabled, scenePhase == .active, !isRevealed else { return }
-                surface.update(from: value.startLocation, to: value.location, radius: brushRadius)
-            }
-            .onEnded { _ in surface.endStroke() }
+    private func scratch(_ value: DragGesture.Value) {
+        guard interactive else { return }
+        surface.update(from: value.startLocation, to: value.location, radius: brushRadius)
     }
 }
