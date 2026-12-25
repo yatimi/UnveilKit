@@ -53,10 +53,10 @@ struct ScratchCoverLayer<Cover: View>: View {
             if !isDragging { surface.endStroke() }
         }
         .onChange(of: isEnabled) {
-            if !isEnabled { surface.endStroke() }
+            if !isEnabled { surface.interruptStroke() }
         }
         .onChange(of: scenePhase) {
-            if scenePhase != .active { surface.endStroke() }
+            if scenePhase != .active { surface.interruptStroke() }
         }
         .onDisappear { surface.endStroke() }
     }

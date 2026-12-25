@@ -63,6 +63,10 @@ final class ScratchSurface {
         progress = coverage?.progress ?? 0
     }
 
+    func interruptStroke() {
+        stroke.interrupt()
+    }
+
     func endStroke() {
         stroke = .idle
     }
