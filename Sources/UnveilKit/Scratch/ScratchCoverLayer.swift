@@ -25,6 +25,7 @@ struct ScratchCoverLayer<Cover: View>: View {
     var body: some View {
         GeometryReader { geometry in
             cover
+                .environment(\.isRevealCoverHidden, isRevealed)
                 .frame(width: geometry.size.width, height: geometry.size.height)
                 .mask {
                     ScratchMaskView(

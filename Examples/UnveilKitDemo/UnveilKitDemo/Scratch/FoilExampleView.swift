@@ -24,7 +24,7 @@ struct FoilExampleView: View {
             ) {
                 ScratchRewardView()
             } cover: {
-                FoilCover(tint: tint, isAnimated: animateReflection && !card.isRevealed)
+                FoilCover(tint: tint, isAnimated: animateReflection)
                     .overlay {
                         Label("Scratch here", systemImage: "sparkles")
                             .font(.headline)

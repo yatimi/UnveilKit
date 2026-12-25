@@ -50,7 +50,7 @@ struct RewardCard: View {
                     .font(.title.bold())
                     .frame(maxWidth: .infinity, minHeight: 180)
             } cover: {
-                FoilCover(tint: .orange, isAnimated: !revealed)
+                FoilCover(tint: .orange, isAnimated: true)
             }
             .clipShape(.rect(cornerRadius: 24))
 

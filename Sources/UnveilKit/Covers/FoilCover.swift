@@ -9,12 +9,13 @@ import SwiftUI
 
 /// A decorative metallic cover with an optional moving reflection.
 /// Use it in `ScratchRevealView`'s cover builder or as a standalone background.
-/// Disable animation after revealing the content, or whenever the host knows
-/// the cover is offscreen. Reduce Motion and inactive scenes use a static finish.
+/// Scratch and peel covers pause the reflection when revealed. Reduce Motion
+/// and inactive scenes also use a static finish.
 @MainActor
 public struct FoilCover: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.isRevealCoverHidden) private var isHidden
     @State private var isVisible = false
 
     private let tint: Color
@@ -32,7 +33,7 @@ public struct FoilCover: View {
 
     public var body: some View {
         Group {
-            if isAnimated && !reduceMotion && scenePhase == .active && isVisible {
+            if isAnimated && !isHidden && !reduceMotion && scenePhase == .active && isVisible {
                 TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
                     let phase = context.date.timeIntervalSinceReferenceDate
                         .truncatingRemainder(dividingBy: 6) / 6
@@ -47,6 +48,10 @@ public struct FoilCover: View {
         .onAppear { isVisible = true }
         .onDisappear { isVisible = false }
     }
+}
+
+extension EnvironmentValues {
+    @Entry var isRevealCoverHidden = false
 }
 
 #Preview {
