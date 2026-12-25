@@ -68,6 +68,7 @@ public enum PeelAnchor: CaseIterable, Sendable {
         let span = size.width * x + size.height * y
         let fraction = threshold.isFinite && threshold > 0 && threshold <= 1 ? threshold : 0.38
         // Project both the drag and the rectangle onto the pull direction.
-        return span > 0 && x * x + y * y >= fraction * span
+        // Scaling a decimal threshold by the span can round an exact hit above the drag.
+        return span > 0 && (x * x + y * y) / span >= fraction
     }
 }
