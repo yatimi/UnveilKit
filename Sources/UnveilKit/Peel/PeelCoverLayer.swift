@@ -42,7 +42,11 @@ struct PeelCoverLayer<Cover: View>: View {
                 ))
                 .animation(reduceMotion ? nil : animation, value: open)
                 .contentShape(.rect)
-                .highPriorityGesture(peel(in: proxy.size))
+                .revealDrag(isDragging: $dragging) { value in
+                    updateDrag(value, in: proxy.size)
+                } onEnded: { value in
+                    finishDrag(value, in: proxy.size)
+                }
                 .allowsHitTesting(interactive)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(revealLabel)
@@ -62,24 +66,21 @@ struct PeelCoverLayer<Cover: View>: View {
         .onDisappear { drag = PeelDrag() }
     }
 
-    private func peel(in size: CGSize) -> some Gesture {
-        DragGesture(minimumDistance: 4)
-            .updating($dragging) { _, active, _ in active = true }
-            .onChanged { value in
-                guard interactive, !drag.interrupted else { return }
-                let corner = anchor.resolved(at: value.startLocation, in: size)
-                if lastCorner != corner { lastCorner = corner }
-                drag.update(value.translation)
-            }
-            .onEnded { value in
-                guard interactive, !drag.interrupted else { return }
-                let corner = anchor.resolved(at: value.startLocation, in: size)
-                if corner.shouldRelease(value.translation, in: size, threshold: threshold) {
-                    reveal()
-                } else {
-                    cancelDrag()
-                }
-            }
+    private func updateDrag(_ value: DragGesture.Value, in size: CGSize) {
+        guard interactive, !drag.interrupted else { return }
+        let corner = anchor.resolved(at: value.startLocation, in: size)
+        if lastCorner != corner { lastCorner = corner }
+        drag.update(value.translation)
+    }
+
+    private func finishDrag(_ value: DragGesture.Value, in size: CGSize) {
+        guard interactive, !drag.interrupted else { return }
+        let corner = anchor.resolved(at: value.startLocation, in: size)
+        if corner.shouldRelease(value.translation, in: size, threshold: threshold) {
+            reveal()
+        } else {
+            cancelDrag()
+        }
     }
 
     private func interruptDrag() {

@@ -19,7 +19,7 @@ struct ScratchCoverView: View {
                     .font(.largeTitle)
                     .accessibilityHidden(true)
                 Text("Scratch here").font(.title2.bold())
-                Text("Drag to reveal").font(.callout)
+                Text("Hold, then drag").font(.callout)
             }
             .multilineTextAlignment(.center)
             .foregroundStyle(Color(red: 0.12, green: 0.18, blue: 0.29))

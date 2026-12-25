@@ -36,12 +36,14 @@ struct ScratchCoverLayer<Cover: View>: View {
                 }
                 .contentShape(.rect)
                 .allowsHitTesting(!isRevealed)
-                .gesture(scratchGesture)
-                .simultaneousGesture(revealsOnTap ? TapGesture().onEnded { reveal() } : nil)
+                .revealDrag(isDragging: $isDragging, onChanged: scratch) { _ in
+                    surface.endStroke()
+                }
+                .gesture(SpatialTapGesture().onEnded { tap(at: $0.location) })
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(revealLabel)
                 .accessibilityAddTraits(.isButton)
-                .accessibilityAction { reveal() }
+                .accessibilityAction { if interactive { isRevealed = true } }
                 .accessibilityHidden(isRevealed)
                 .onChange(of: geometry.size, initial: true) {
                     surface.configure(size: geometry.size, displayScale: displayScale)
@@ -62,18 +64,20 @@ struct ScratchCoverLayer<Cover: View>: View {
         .onDisappear { surface.endStroke() }
     }
 
-    private func reveal() {
-        guard isEnabled, scenePhase == .active, !isRevealed else { return }
-        isRevealed = true
+    private var interactive: Bool { isEnabled && scenePhase == .active && !isRevealed }
+
+    private func tap(at point: CGPoint) {
+        guard interactive else { return }
+        if revealsOnTap {
+            isRevealed = true
+        } else {
+            surface.update(from: point, to: point, radius: brushRadius)
+            surface.endStroke()
+        }
     }
 
-    private var scratchGesture: some Gesture {
-        DragGesture(minimumDistance: 0)
-            .updating($isDragging) { _, isDragging, _ in isDragging = true }
-            .onChanged { value in
-                guard isEnabled, scenePhase == .active, !isRevealed else { return }
-                surface.update(from: value.startLocation, to: value.location, radius: brushRadius)
-            }
-            .onEnded { _ in surface.endStroke() }
+    private func scratch(_ value: DragGesture.Value) {
+        guard interactive else { return }
+        surface.update(from: value.startLocation, to: value.location, radius: brushRadius)
     }
 }
