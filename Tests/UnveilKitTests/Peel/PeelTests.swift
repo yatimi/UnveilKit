@@ -38,10 +38,12 @@ struct PeelTests {
         #expect(anchor.shouldRelease(travel(1), in: size, threshold: 1))
     }
 
-    @Test func decimalThresholdIncludesExactInwardDistance() {
+    @Test(arguments: [(CGFloat(300), CGFloat(165), 0.55), (360.0, 136.8, 0.38)])
+    func decimalThresholdIncludesExactInwardDistance(width: CGFloat, distance: CGFloat, threshold: Double) {
+        let size = CGSize(width: width, height: 200)
         let anchor = PeelAnchor.left
-        #expect(!anchor.shouldRelease(CGSize(width: 164.99, height: 0), in: size, threshold: 0.55))
-        #expect(anchor.shouldRelease(CGSize(width: 165, height: 0), in: size, threshold: 0.55))
+        #expect(!anchor.shouldRelease(CGSize(width: distance - 0.001, height: 0), in: size, threshold: threshold))
+        #expect(anchor.shouldRelease(CGSize(width: distance, height: 0), in: size, threshold: threshold))
     }
 
     @Test func edgeIgnoresSidewaysMovement() {
