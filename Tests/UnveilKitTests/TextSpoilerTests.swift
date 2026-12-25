@@ -58,18 +58,33 @@ struct TextSpoilerTests {
         #expect(mask.height == plain.height)
     }
 
+    @Test func scaledMaskPreservesTheGapBetweenWords() throws {
+        // Both words fit only when the mask inherits the caller's scale factor.
+        let message = Text(verbatim: "MMMMMM\u{2003}\u{2003}\u{2003}MMMMMM")
+        let mask = try render(
+            SpoilerTextMask(text: message)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(width: 150)
+        )
+        let y = mask.height / 2
+        #expect(try mask.alpha(x: mask.width / 4, y: y) > 0)
+        #expect(try mask.alpha(x: mask.width / 2, y: y) == 0)
+        #expect(try mask.alpha(x: 3 * mask.width / 4, y: y) > 0)
+    }
+
     @Test(arguments: [false, true])
-    func spoilersRespectTheSameLineLimitAsPlainText(revealed: Bool) throws {
+    func spoilersRespectTheSameLineLimitAsPlainText(revealed: Bool) {
+        // Measure the live layout because ImageRenderer skips the UIKit particle layer.
+        func height(of view: some View) -> CGFloat {
+            let host = UIHostingController(rootView: view.font(.system(size: 20)).lineLimit(1))
+            return host.sizeThatFits(in: CGSize(width: 180, height: 500)).height
+        }
+
         let message = Text(verbatim: "Take the long way home. There’s a little bookshop just past the bridge.")
-        let plain = try render(message.lineLimit(1).frame(width: 180))
-        let dust = try render(
-            message.dustSpoiler(isRevealed: .constant(revealed)).lineLimit(1).frame(width: 180)
-        )
-        let scratch = try render(
-            message.scratchSpoiler(isRevealed: .constant(revealed)).lineLimit(1).frame(width: 180)
-        )
-        #expect(dust.height == plain.height)
-        #expect(scratch.height == plain.height)
+        let plain = height(of: message)
+        #expect(height(of: message.dustSpoiler(isRevealed: .constant(revealed))) == plain)
+        #expect(height(of: message.scratchSpoiler(isRevealed: .constant(revealed))) == plain)
     }
 
     private func render(_ view: some View) throws -> CGImage {
