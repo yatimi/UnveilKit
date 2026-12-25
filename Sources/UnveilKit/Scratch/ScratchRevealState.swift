@@ -27,6 +27,7 @@ enum ScratchRevealState: Equatable {
         switch self {
         case .revealed:
             surface.endStroke()
+            surface.reset()
             onProgressChange(1)
         case .covered(let progress, _) where previous == .revealed:
             surface.reset()
