@@ -160,8 +160,8 @@ Text("Look under the bridge.")
 
 Give VoiceOver a descriptive `revealLabel` so people can open a cover without
 scratching. If you disable tap-to-reveal, provide an accessible external control.
-Reduce Motion disables animations. Reduce Transparency replaces the dust
-blur with the color you set for `background`.
+Reduce Motion disables animations. With Reduce Transparency, `DustRevealView` draws
+your `background` color over an opaque dark base instead of using blur.
 
 **Privacy** · Covered content stays in the view hierarchy. Only supply sensitive
 content after your app has granted access.

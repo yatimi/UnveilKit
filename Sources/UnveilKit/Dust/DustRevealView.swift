@@ -28,7 +28,7 @@ public struct DustRevealView<Content: View>: View {
     ///   - isRevealed: Set to true to reveal the view or false to restore the cover immediately.
     ///   - revealsOnTap: Set to false to open only through the binding. Provide an accessible control.
     ///   - color: Particle tint. Defaults to white.
-    ///   - background: Tint for the blur. With Reduce Transparency, this color replaces the blur.
+    ///   - background: Tint for the blur. With Reduce Transparency, the tint overlays an opaque dark base.
     ///   - isAnimated: Whether particles drift while covered. Defaults to true.
     ///   - revealAnimation: Fade for the backing. Particles dissolve for up to one second. Pass nil to skip both.
     ///   - revealLabel: VoiceOver action label when tap to reveal is enabled.
