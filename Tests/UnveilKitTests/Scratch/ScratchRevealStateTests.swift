@@ -42,13 +42,25 @@ struct ScratchRevealStateTests {
         #expect(reported == [0])
     }
 
-    @Test func loweringThresholdAppliesToExistingProgress() {
-        let previous = ScratchRevealState(isRevealed: false, progress: 0.6, completion: .automatic(threshold: 0.8))
-        let current = ScratchRevealState(isRevealed: false, progress: 0.6, completion: .automatic(threshold: 0.5))
+    @Test func automaticRevealReleasesTheMaskWhenTheBindingConfirms() {
+        let surface = ScratchSurface()
+        surface.configure(size: CGSize(width: 100, height: 100), displayScale: 1)
+        surface.update(from: CGPoint(x: 0, y: 50), to: CGPoint(x: 100, y: 50), radius: 30)
+        let previous = ScratchRevealState(isRevealed: false, progress: surface.progress, completion: .manual)
+        let current = ScratchRevealState(
+            isRevealed: false, progress: surface.progress, completion: .automatic(threshold: 0.5)
+        )
         var revealed = false
-        current.apply(from: previous, to: ScratchSurface(), reveal: { revealed = true }) { _ in
-            Issue.record("Changing the threshold repeated the progress callback")
-        }
+        var reported: [Double] = []
+        current.apply(from: previous, to: surface, reveal: { revealed = true }) { reported.append($0) }
         #expect(revealed)
+        #expect(reported.isEmpty)
+        #expect(surface.image != nil)
+
+        ScratchRevealState.revealed.apply(from: current, to: surface, reveal: {
+            Issue.record("The card was already open")
+        }) { reported.append($0) }
+        #expect(reported == [1])
+        #expect(surface.image == nil)
     }
 }

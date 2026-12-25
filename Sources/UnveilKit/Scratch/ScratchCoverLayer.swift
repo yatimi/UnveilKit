@@ -9,7 +9,6 @@ import SwiftUI
 
 @MainActor
 struct ScratchCoverLayer<Cover: View>: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.displayScale) private var displayScale
@@ -27,12 +26,13 @@ struct ScratchCoverLayer<Cover: View>: View {
         GeometryReader { geometry in
             cover
                 .frame(width: geometry.size.width, height: geometry.size.height)
-                .mask { ScratchMaskView(image: surface.image) }
-                .opacity(isRevealed ? 0 : 1)
-                .animation(
-                    isRevealed && !reduceMotion ? revealAnimation : nil,
-                    value: isRevealed
-                )
+                .mask {
+                    ScratchMaskView(
+                        image: surface.image,
+                        isRevealed: isRevealed,
+                        animation: revealAnimation
+                    )
+                }
                 .contentShape(.rect)
                 .allowsHitTesting(!isRevealed)
                 .gesture(scratchGesture)

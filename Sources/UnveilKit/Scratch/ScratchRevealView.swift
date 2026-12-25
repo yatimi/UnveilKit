@@ -27,7 +27,6 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
     private let content: Content
     private let cover: Cover
     var isTextSpoiler = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Creates a scratchable cover over a view.
     ///
@@ -71,10 +70,12 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
             content.mask {
                 Color.white
                     .overlay {
-                        ScratchMaskView(image: surface.image)
-                            .opacity(isRevealed ? 0 : 1)
-                            .animation(isRevealed && !reduceMotion ? revealAnimation : nil, value: isRevealed)
-                            .blendMode(.destinationOut)
+                        ScratchMaskView(
+                            image: surface.image,
+                            isRevealed: isRevealed,
+                            animation: revealAnimation
+                        )
+                        .blendMode(.destinationOut)
                     }
                     .compositingGroup()
             }
