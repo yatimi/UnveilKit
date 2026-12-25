@@ -10,7 +10,9 @@ public enum ScratchRevealCompletion: Equatable, Sendable {
     /// Scratching never changes the reveal binding automatically.
     case manual
 
-    /// Reveals when approximate coverage reaches the given fraction in (0, 1].
+    /// Requests a reveal when approximate coverage reaches the given fraction in (0, 1].
+    /// If the binding declines the request, progress updates continue. Another request
+    /// requires a new threshold crossing.
     /// Invalid thresholds disable automatic completion. Changing the threshold
     /// applies to existing progress; it does not reset or conceal revealed content.
     case automatic(threshold: Double)
