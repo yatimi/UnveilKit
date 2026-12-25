@@ -28,6 +28,14 @@ struct PeelExampleView: View {
         }
     }
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var controlLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading))
+            : AnyLayout(HStackLayout())
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             Picker("Bend", selection: $curled) {
@@ -36,18 +44,31 @@ struct PeelExampleView: View {
             }
             .pickerStyle(.segmented)
 
-            PeelCard(anchor: anchor, style: curled ? .curl(radius: radius) : .fold, colors: finish.colors)
-                .id(anchor)
+            PeelCard(
+                anchor: anchor, style: curled ? .curl(radius: radius) : .fold,
+                colors: finish.colors, controlLayout: controlLayout
+            )
+            .id(anchor)
 
             Divider()
-            LabeledContent("Pull from") {
-                Picker("Pull from", selection: $anchor) {
-                    ForEach(PeelAnchor.allCases, id: \.self) { position in
-                        Text(position.title).tag(position)
+            controlLayout {
+                Text("Pull from").accessibilityHidden(true)
+                if !dynamicTypeSize.isAccessibilitySize { Spacer() }
+                Menu {
+                    Picker("Pull from", selection: $anchor) {
+                        ForEach(PeelAnchor.allCases, id: \.self) { position in
+                            Text(position.title).tag(position)
+                        }
                     }
+                } label: {
+                    HStack {
+                        Text(anchor.title)
+                        Image(systemName: "chevron.up.chevron.down").font(.caption)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
-                .labelsHidden()
-                .pickerStyle(.menu)
+                .accessibilityLabel("Pull from")
+                .accessibilityValue(Text(anchor.title))
             }
             Picker("Finish", selection: $finish) {
                 ForEach(Finish.allCases, id: \.self) { finish in
@@ -56,7 +77,7 @@ struct PeelExampleView: View {
             }
             .pickerStyle(.segmented)
             if curled {
-                HStack {
+                controlLayout {
                     Text("Curl radius")
                     Slider(value: $radius, in: 6...32, step: 1) {
                         Text("Curl radius")
