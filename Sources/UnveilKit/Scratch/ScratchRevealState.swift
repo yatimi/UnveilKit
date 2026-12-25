@@ -21,7 +21,7 @@ enum ScratchRevealState: Equatable {
     func apply(
         from previous: Self,
         to surface: ScratchSurface,
-        reveal: () -> Void,
+        requestReveal: () -> Bool,
         onProgressChange: (Double) -> Void
     ) {
         switch self {
@@ -33,9 +33,9 @@ enum ScratchRevealState: Equatable {
             surface.reset()
             // A nonzero progress change delivers zero on the next update.
             if progress == 0 { onProgressChange(0) }
-        case .covered(_, true):
-            reveal()
-        case .covered(let progress, false):
+        case .covered(let progress, let shouldReveal):
+            // Ask once per crossing. A declined write leaves the surface interactive.
+            if shouldReveal, case .covered(_, false) = previous, requestReveal() { return }
             onProgressChange(progress)
         }
     }
