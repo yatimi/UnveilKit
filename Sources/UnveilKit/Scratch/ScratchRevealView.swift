@@ -8,6 +8,11 @@
 import SwiftUI
 
 /// A rectangular scratch surface with caller-provided content and cover.
+///
+/// Tap to erase one brush mark. A drag starts after 24 points of movement
+/// and includes the path from touch-down. In a scroll view, hold briefly
+/// before scratching along the scroll direction.
+///
 /// Setting `isRevealed` to true removes the cover; setting it back resets it.
 /// Change the view's identity to reset a partially scratched surface.
 /// Layout size or display-scale changes also reset partial progress.
