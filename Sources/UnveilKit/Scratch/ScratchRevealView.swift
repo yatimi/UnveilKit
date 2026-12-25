@@ -110,7 +110,10 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
                 current.apply(
                     from: previous,
                     to: surface,
-                    reveal: { isRevealed = true },
+                    requestReveal: {
+                        isRevealed = true
+                        return isRevealed
+                    },
                     onProgressChange: onProgressChange
                 )
             }
