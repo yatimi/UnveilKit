@@ -32,6 +32,7 @@ struct PeelCoverLayer<Cover: View>: View {
         GeometryReader { proxy in
             let origin = anchor == .automatic ? lastCorner : anchor
             cover
+                .environment(\.isRevealCoverHidden, open)
                 .frame(width: proxy.size.width, height: proxy.size.height)
                 .drawingGroup()
                 .modifier(PeelEffect(
