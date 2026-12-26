@@ -10,19 +10,28 @@ import SwiftUI
 struct ScratchMaskView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    let image: CGImage?
-    let isRevealed: Bool
-    let animation: Animation?
+    private let image: CGImage?
+    private let state: ScratchState
+    private let animation: Animation?
+
+    init(surface: ScratchSurface, state: ScratchState, animation: Animation?) {
+        image = state.isRevealed ? nil : surface.image(for: state.resetGeneration)
+        self.state = state
+        self.animation = animation
+    }
 
     var body: some View {
         // Keep only the outgoing snapshot for the duration of the fade.
         Color.clear
             .overlay {
-                if !isRevealed {
+                if !state.isRevealed {
                     maskContent.transition(.opacity)
                 }
             }
-            .animation(isRevealed && !reduceMotion ? animation : nil, value: isRevealed)
+            .animation(state.isRevealed && !reduceMotion ? animation : nil, value: state.isRevealed)
+            // Cancel an outgoing fade on reset without replacing the caller's content or cover.
+            .id(state.resetGeneration)
+            .animation(nil, value: state.resetGeneration)
     }
 
     @ViewBuilder

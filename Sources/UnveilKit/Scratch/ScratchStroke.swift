@@ -13,17 +13,24 @@ enum ScratchStroke {
     case idle
     case drawing(previous: CGPoint, radius: CGFloat)
     case interrupted(radius: CGFloat?)
+    case cancelled
 
-    mutating func interrupt() {
-        if case .idle = self { return }
-        // A reset or layout change starts a new brush at the next valid point.
-        self = .interrupted(radius: nil)
+    mutating func interrupt(untilEnd: Bool = false) {
+        switch self {
+        case .idle, .cancelled:
+            return
+        case .drawing, .interrupted:
+            // Layout changes can resume at the next point. An explicit reset waits for lift.
+            self = untilEnd ? .cancelled : .interrupted(radius: nil)
+        }
     }
 
     mutating func update(from start: CGPoint, to point: CGPoint, radius: CGFloat) -> ScratchSegment? {
         let origin: CGPoint
         let fixedRadius: CGFloat?
         switch self {
+        case .cancelled:
+            return nil
         case .idle:
             origin = start
             fixedRadius = nil

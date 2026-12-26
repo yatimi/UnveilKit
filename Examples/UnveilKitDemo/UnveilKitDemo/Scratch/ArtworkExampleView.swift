@@ -9,14 +9,14 @@ import SwiftUI
 import UnveilKit
 
 struct ArtworkExampleView: View {
-    @State private var card = ScratchCardState()
+    @State private var card = ScratchState()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Scratch as much as you like, or reveal the whole scene.")
                 .foregroundStyle(.secondary)
             ScratchRevealView(
-                isRevealed: $card.isRevealed,
+                state: $card,
                 brushRadius: 32,
                 revealAnimation: .easeInOut(duration: 0.6),
                 revealLabel: Text("Reveal the mountain illustration")
@@ -35,10 +35,9 @@ struct ArtworkExampleView: View {
                         .foregroundStyle(.white)
                 }
             }
-            .id(card.cycle)
             .clipShape(.rect(cornerRadius: 28))
             VStack(alignment: .leading, spacing: 12) {
-                Button("Reveal illustration", systemImage: "eye") { card.isRevealed = true }
+                Button("Reveal illustration", systemImage: "eye") { card.reveal() }
                     .disabled(card.isRevealed)
                 Button("Reset", systemImage: "arrow.counterclockwise") {
                     card.reset()

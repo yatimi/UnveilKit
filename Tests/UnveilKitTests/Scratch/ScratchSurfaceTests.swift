@@ -19,7 +19,8 @@ struct ScratchSurfaceTests {
         let scratched = try #require(surface.image)
         #expect(try scratched.alpha(x: 50, y: 50) == 0)
 
-        surface.reset()
+        surface.endStroke()
+        surface.reset(to: 1)
         #expect(surface.progress == 0)
         #expect(surface.image == nil)
         let point = CGPoint(x: 10, y: 90)
@@ -110,21 +111,21 @@ struct ScratchSurfaceTests {
     }
 
     @Test(arguments: [false, true])
-    func interruptedStrokeDoesNotBridgeTheGap(reset: Bool) throws {
+    func interruptedStrokeDoesNotBridgeTheGap(resize: Bool) throws {
         let surface = ScratchSurface()
         surface.configure(size: CGSize(width: 100, height: 100), displayScale: 1)
         surface.update(from: CGPoint(x: 10, y: 10), to: CGPoint(x: 20, y: 20), radius: 5)
         let previous = surface.progress
-        if reset {
-            surface.reset()
+        if resize {
+            surface.configure(size: CGSize(width: 100, height: 100), displayScale: 2)
         } else {
             surface.interruptStroke()
         }
         let next = CGPoint(x: 90, y: 90)
         surface.update(from: CGPoint(x: 10, y: 10), to: next, radius: 5)
         let image = try #require(surface.image)
-        #expect(try image.alpha(x: 50, y: 50) == 255)
-        let added = surface.progress - (reset ? 0 : previous)
+        #expect(try image.alpha(x: image.width / 2, y: image.height / 2) == 255)
+        let added = surface.progress - (resize ? 0 : previous)
         #expect(abs(added - Double.pi * 25 / 10_000) < 0.002)
     }
 }

@@ -11,8 +11,8 @@ import Testing
 
 @MainActor
 struct ScratchRevealStateTests {
-    @Test(arguments: [false, true])
-    func resetTakesPriorityOverNewThresholdAndReportsZeroOnce(partiallyScratched: Bool) {
+    @Test(arguments: [false, true], [false, true])
+    func resetTakesPriorityOverNewThresholdAndReportsZeroOnce(partiallyScratched: Bool, revealed: Bool) {
         let surface = ScratchSurface()
         surface.configure(size: CGSize(width: 100, height: 100), displayScale: 1)
         if partiallyScratched {
@@ -21,11 +21,13 @@ struct ScratchRevealStateTests {
         }
 
         var reported: [Double] = []
-        var previous = ScratchRevealState.revealed
+        var state = ScratchState(isRevealed: revealed)
+        var previous = ScratchRevealState(state: state, surface: surface, completion: .manual)
+        state.reset()
         func update() {
             let current = ScratchRevealState(
-                isRevealed: false,
-                progress: surface.progress,
+                state: state,
+                surface: surface,
                 completion: .automatic(threshold: 0.5)
             )
             guard current != previous else { return }
@@ -39,31 +41,64 @@ struct ScratchRevealStateTests {
         }
 
         update()
-        update() // Observe the progress change caused by resetting the surface.
-
         #expect(surface.progress == 0)
         #expect(reported == [0])
+        update()
+        #expect(reported == [0])
+    }
+
+    @Test func identicalFirstMarkAfterResetCanCrossTheThresholdAgain() {
+        var state = ScratchState()
+        let surface = ScratchSurface()
+        surface.configure(size: CGSize(width: 100, height: 100), displayScale: 1)
+        func mark() {
+            let point = CGPoint(x: 50, y: 50)
+            surface.update(from: point, to: point, radius: 25)
+            surface.endStroke()
+        }
+        func snapshot() -> ScratchRevealState {
+            ScratchRevealState(state: state, surface: surface, completion: .automatic(threshold: 0.1))
+        }
+        mark()
+        let before = snapshot()
+        state.reset()
+        let reset = snapshot()
+        reset.apply(from: before, to: surface, requestReveal: {
+            Issue.record("Reset reopened the card")
+            return false
+        }) { _ in }
+
+        // The next tap can arrive before SwiftUI observes the cleared bitmap.
+        mark()
+        let next = snapshot()
+        #expect(next != reset)
+        next.apply(from: reset, to: surface, requestReveal: {
+            state.reveal()
+            return state.isRevealed
+        }) { _ in }
+        #expect(state.isRevealed)
     }
 
     @Test func automaticRevealReleasesTheMaskWhenTheBindingConfirms() {
         let surface = ScratchSurface()
         surface.configure(size: CGSize(width: 100, height: 100), displayScale: 1)
         surface.update(from: CGPoint(x: 0, y: 50), to: CGPoint(x: 100, y: 50), radius: 30)
-        let previous = ScratchRevealState(isRevealed: false, progress: surface.progress, completion: .manual)
+        var state = ScratchState()
+        let previous = ScratchRevealState(state: state, surface: surface, completion: .manual)
         let current = ScratchRevealState(
-            isRevealed: false, progress: surface.progress, completion: .automatic(threshold: 0.5)
+            state: state, surface: surface, completion: .automatic(threshold: 0.5)
         )
-        var revealed = false
         var reported: [Double] = []
         current.apply(from: previous, to: surface, requestReveal: {
-            revealed = true
-            return revealed
+            state.reveal()
+            return state.isRevealed
         }) { reported.append($0) }
-        #expect(revealed)
+        #expect(state.isRevealed)
         #expect(reported.isEmpty)
         #expect(surface.image != nil)
 
-        ScratchRevealState.revealed.apply(from: current, to: surface, requestReveal: {
+        let revealed = ScratchRevealState(state: state, surface: surface, completion: .manual)
+        revealed.apply(from: current, to: surface, requestReveal: {
             Issue.record("The card was already open")
             return false
         }) { reported.append($0) }
@@ -73,12 +108,23 @@ struct ScratchRevealStateTests {
 
     @Test func declinedRevealKeepsReportingProgressUntilTheNextCrossing() {
         let surface = ScratchSurface()
-        var previous = ScratchRevealState.covered(progress: 0, shouldReveal: false)
+        surface.configure(size: CGSize(width: 100, height: 100), displayScale: 1)
+        var state = ScratchState()
+        var previous = ScratchRevealState(state: state, surface: surface, completion: .manual)
         var requests = 0
         var reported: [Double] = []
-        for progress in [0.2, 0.5, 0.65, 0.8, 0, 0.55] {
+        var expected: [Double] = []
+        for radius: CGFloat in [20, 52, 65, 80, 0, 55] {
+            if radius == 0 {
+                state.reset()
+                expected.append(0)
+            } else {
+                surface.update(from: .zero, to: CGPoint(x: 100, y: 0), radius: radius)
+                surface.endStroke()
+                expected.append(surface.progress)
+            }
             let current = ScratchRevealState(
-                isRevealed: false, progress: progress, completion: .automatic(threshold: 0.5)
+                state: state, surface: surface, completion: .automatic(threshold: 0.5)
             )
             current.apply(from: previous, to: surface, requestReveal: {
                 requests += 1
@@ -87,6 +133,6 @@ struct ScratchRevealStateTests {
             previous = current
         }
         #expect(requests == 2)
-        #expect(reported == [0.2, 0.5, 0.65, 0.8, 0, 0.55])
+        #expect(reported == expected)
     }
 }

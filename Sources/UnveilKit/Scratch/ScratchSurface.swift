@@ -11,6 +11,13 @@ import Observation
 @MainActor
 @Observable
 final class ScratchSurface {
+    private(set) var generation: UInt = 0
+
+    // SwiftUI builds the new content before onChange clears the previous marks.
+    func image(for generation: UInt) -> CGImage? {
+        self.generation == generation ? image : nil
+    }
+
     // A render can consume several samples. Both text and cover share one snapshot.
     var image: CGImage? {
         access(keyPath: \.image)
@@ -35,11 +42,18 @@ final class ScratchSurface {
         guard self.size != size || self.displayScale != displayScale else { return }
         self.size = size
         self.displayScale = displayScale
-        reset()
+        stroke.interrupt()
+        clearMarks()
     }
 
-    func reset() {
-        stroke.interrupt()
+    func reset(to generation: UInt) {
+        self.generation = generation
+        stroke.interrupt(untilEnd: true)
+        clearMarks()
+    }
+
+    private func clearMarks() {
+        guard mask != nil else { return }
         withMutation(keyPath: \.image) { mask = nil }
         coverage = nil
         progress = 0

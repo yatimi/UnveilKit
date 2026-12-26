@@ -7,14 +7,19 @@
 
 /// Observe the binding and the threshold decision together so a reset takes
 /// precedence over changes to the completion rule in the same update.
-enum ScratchRevealState: Equatable {
-    case revealed
-    case covered(progress: Double, shouldReveal: Bool)
+struct ScratchRevealState: Equatable {
+    private let generation: UInt
+    private let isRevealed: Bool
+    private let progress: Double
+    private let shouldReveal: Bool
 
-    init(isRevealed: Bool, progress: Double, completion: ScratchRevealCompletion) {
-        self = isRevealed
-            ? .revealed
-            : .covered(progress: progress, shouldReveal: completion.shouldReveal(progress: progress))
+    @MainActor
+    init(state: ScratchState, surface: ScratchSurface, completion: ScratchRevealCompletion) {
+        generation = state.resetGeneration
+        isRevealed = state.isRevealed
+        // Discard the previous cycle before evaluating a new threshold or reporting progress.
+        progress = !isRevealed && generation == surface.generation ? surface.progress : 0
+        shouldReveal = completion.shouldReveal(progress: progress)
     }
 
     @MainActor
@@ -24,19 +29,14 @@ enum ScratchRevealState: Equatable {
         requestReveal: () -> Bool,
         onProgressChange: (Double) -> Void
     ) {
-        switch self {
-        case .revealed:
-            surface.endStroke()
-            surface.reset()
-            onProgressChange(1)
-        case .covered(let progress, _) where previous == .revealed:
-            surface.reset()
-            // A nonzero progress change delivers zero on the next update.
-            if progress == 0 { onProgressChange(0) }
-        case .covered(let progress, let shouldReveal):
-            // Ask once per crossing. A declined write leaves the surface interactive.
-            if shouldReveal, case .covered(_, false) = previous, requestReveal() { return }
-            onProgressChange(progress)
+        if isRevealed || previous.isRevealed || generation != surface.generation {
+            surface.reset(to: generation)
+            onProgressChange(isRevealed ? 1 : 0)
+            return
         }
+
+        // Ask once per crossing. A declined write leaves the surface interactive.
+        if shouldReveal, !previous.shouldReveal, requestReveal() { return }
+        onProgressChange(progress)
     }
 }

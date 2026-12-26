@@ -9,7 +9,7 @@ import SwiftUI
 import UnveilKit
 
 struct FoilExampleView: View {
-    @State private var card = ScratchCardState()
+    @State private var card = ScratchState()
     @State private var animateReflection = true
     @State private var tint = Color.orange
 
@@ -18,7 +18,7 @@ struct FoilExampleView: View {
             Text("Scratch the foil to reveal your reward.")
                 .foregroundStyle(.secondary)
             ScratchRevealView(
-                isRevealed: $card.isRevealed,
+                state: $card,
                 completion: .automatic(threshold: 0.65),
                 revealLabel: Text("Reveal your reward")
             ) {
@@ -34,7 +34,6 @@ struct FoilExampleView: View {
                             .padding(24)
                     }
             }
-            .id(card.cycle)
             .clipShape(.rect(cornerRadius: 28))
             Toggle("Animate reflection", isOn: $animateReflection)
             ColorPicker("Foil tint", selection: $tint, supportsOpacity: false)
