@@ -13,7 +13,7 @@ struct ScratchCoverLayer<Cover: View>: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.displayScale) private var displayScale
     @GestureState private var isDragging = false
-    @Binding var isRevealed: Bool
+    @Binding var state: ScratchState
 
     let surface: ScratchSurface
     let brushRadius: CGFloat
@@ -25,17 +25,13 @@ struct ScratchCoverLayer<Cover: View>: View {
     var body: some View {
         GeometryReader { geometry in
             cover
-                .environment(\.isRevealCoverHidden, isRevealed)
+                .environment(\.isRevealCoverHidden, state.isRevealed)
                 .frame(width: geometry.size.width, height: geometry.size.height)
                 .mask {
-                    ScratchMaskView(
-                        image: surface.image,
-                        isRevealed: isRevealed,
-                        animation: revealAnimation
-                    )
+                    ScratchMaskView(surface: surface, state: state, animation: revealAnimation)
                 }
                 .contentShape(.rect)
-                .allowsHitTesting(!isRevealed)
+                .allowsHitTesting(!state.isRevealed)
                 .revealDrag(isDragging: $isDragging, onChanged: scratch) { _ in
                     surface.endStroke()
                 }
@@ -43,8 +39,8 @@ struct ScratchCoverLayer<Cover: View>: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(revealLabel)
                 .accessibilityAddTraits(.isButton)
-                .accessibilityAction { if interactive { isRevealed = true } }
-                .accessibilityHidden(isRevealed)
+                .accessibilityAction { if interactive { state.reveal() } }
+                .accessibilityHidden(state.isRevealed)
                 .onChange(of: geometry.size, initial: true) {
                     surface.configure(size: geometry.size, displayScale: displayScale)
                 }
@@ -64,12 +60,12 @@ struct ScratchCoverLayer<Cover: View>: View {
         .onDisappear { surface.endStroke() }
     }
 
-    private var interactive: Bool { isEnabled && scenePhase == .active && !isRevealed }
+    private var interactive: Bool { isEnabled && scenePhase == .active && !state.isRevealed }
 
     private func tap(at point: CGPoint) {
         guard interactive else { return }
         if revealsOnTap {
-            isRevealed = true
+            state.reveal()
         } else {
             surface.update(from: point, to: point, radius: brushRadius)
             surface.endStroke()

@@ -26,8 +26,30 @@ public extension Text {
         color: Color = .primary,
         revealLabel: Text = Text("Reveal text")
     ) -> some View {
+        scratchSpoiler(
+            state: Binding(isRevealed: isRevealed),
+            brushRadius: brushRadius, completion: completion, color: color, revealLabel: revealLabel
+        )
+    }
+
+    /// Hides this text under scratchable grain that can be reset at any point.
+    ///
+    /// - Parameters:
+    ///   - state: Controls disclosure and reset. Tapping the text reveals it.
+    ///   - brushRadius: Radius of the scratch brush in points. Defaults to 12.
+    ///   - completion: Defaults to half the text rectangle, including line spacing.
+    ///   - color: Grain tint. Defaults to the primary foreground color.
+    ///   - revealLabel: VoiceOver action label while the text is hidden.
+    @MainActor
+    func scratchSpoiler(
+        state: Binding<ScratchState>,
+        brushRadius: CGFloat = 12,
+        completion: ScratchRevealCompletion = .automatic(threshold: 0.5),
+        color: Color = .primary,
+        revealLabel: Text = Text("Reveal text")
+    ) -> some View {
         var spoiler = ScratchRevealView(
-            isRevealed: isRevealed,
+            state: state,
             brushRadius: brushRadius,
             completion: completion,
             revealLabel: revealLabel

@@ -27,18 +27,25 @@ struct ScratchMaskTests {
 
     @MainActor
     @Test func aStationaryTouchErasesARoundImpression() throws {
-        let mask = try #require(ScratchMask(size: CGSize(width: 100, height: 100), displayScale: 1))
-        mask.erase(try #require(ScratchSegment(
-            from: CGPoint(x: 50, y: 50), to: CGPoint(x: 50, y: 50), radius: 10
-        )))
-        let renderer = ImageRenderer(content:
-            Color.red.frame(width: 100, height: 100).mask {
-                ScratchMaskView(image: mask.snapshot(), isRevealed: false, animation: nil)
-            }
-        )
-        let image = try #require(renderer.cgImage)
+        let surface = ScratchSurface()
+        surface.configure(size: CGSize(width: 100, height: 100), displayScale: 1)
+        let point = CGPoint(x: 50, y: 50)
+        surface.update(from: point, to: point, radius: 10)
+        var state = ScratchState()
+        func render() throws -> CGImage {
+            let renderer = ImageRenderer(content:
+                Color.red.frame(width: 100, height: 100).mask {
+                    ScratchMaskView(surface: surface, state: state, animation: nil)
+                }
+            )
+            return try #require(renderer.cgImage)
+        }
+        let image = try render()
         #expect(try image.alpha(x: 50, y: 50) == 0)
         #expect(try image.alpha(x: 58, y: 58) == 255)
+
+        state.reset()
+        #expect(try render().alpha(x: 50, y: 50) == 255)
     }
 
     @Test func storageIsBoundedAndRespectsAspectRatio() throws {
