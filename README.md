@@ -63,9 +63,7 @@ struct RewardCard: View {
 ```
 
 Every effect accepts a Boolean binding. Set it to `true` to reveal the content
-or back to `false` to restore the cover. To reset a partially scratched card
-while the binding is still `false`, change the card’s `.id`. When replacing a
-message, reset the binding and use `.id(message.id)` to clear any previous strokes.
+or back to `false` to restore the cover.
 
 | Option | Default | What it controls |
 | --- | --- | --- |
@@ -78,6 +76,37 @@ If your binding rejects automatic opening, progress updates continue. The card
 waits for the next threshold crossing before requesting another reveal.
 
 Replace `FoilCover` with a gradient, an image or any custom SwiftUI cover.
+
+### Resetting partial scratches
+
+With the development version, use `ScratchState` to clear marks while the card
+is still covered. Reset keeps the content’s SwiftUI state and ignores the rest
+of an active drag until you lift your finger.
+
+```swift
+struct ResettableCard: View {
+    @State private var card = ScratchState()
+
+    var body: some View {
+        VStack {
+            ScratchRevealView(state: $card) {
+                Text("Free coffee").frame(maxWidth: .infinity, minHeight: 180)
+            } cover: {
+                FoilCover()
+            }
+
+            Button("Reveal all") { card.reveal() }
+                .disabled(card.isRevealed)
+            Button("Reset") { card.reset() }
+        }
+    }
+}
+```
+
+Use one state per card or text spoiler. For text, pass the binding to
+`.scratchSpoiler(state: $card)`. To clear marks when reusing a view for another
+message, call `reset()` on its existing state. Assigning a fresh `ScratchState()`
+can leave the previous marks in place.
 
 ### Scrolling and dragging
 

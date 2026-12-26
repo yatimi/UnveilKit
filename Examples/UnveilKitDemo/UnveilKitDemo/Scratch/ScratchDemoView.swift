@@ -9,7 +9,7 @@ import SwiftUI
 import UnveilKit
 
 struct ScratchDemoView: View {
-    @State private var card = ScratchCardState()
+    @State private var card = ScratchState()
     @State private var progress = 0.0
     @State private var brushRadius = 24.0
     @State private var automaticReveal = true
@@ -20,7 +20,7 @@ struct ScratchDemoView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             ScratchRevealView(
-                isRevealed: $card.isRevealed,
+                state: $card,
                 brushRadius: brushRadius,
                 completion: automaticReveal ? .automatic(threshold: threshold) : .manual,
                 revealAnimation: animatedReveal ? .easeOut(duration: 0.25) : nil,
@@ -31,7 +31,6 @@ struct ScratchDemoView: View {
             } cover: {
                 ScratchCoverView()
             }
-            .id(card.cycle)
             .clipShape(.rect(cornerRadius: 28))
             .accessibilityElement(children: .contain)
             ScratchProgressView(
@@ -39,12 +38,7 @@ struct ScratchDemoView: View {
                 isRevealed: card.isRevealed,
                 threshold: automaticReveal ? threshold : nil
             )
-            ScratchControlsView(
-                brushRadius: $brushRadius,
-                isRevealed: card.isRevealed,
-                reveal: { card.isRevealed = true },
-                reset: reset
-            )
+            ScratchControlsView(brushRadius: $brushRadius, card: $card)
             ScratchSettingsView(
                 automaticReveal: $automaticReveal,
                 threshold: $threshold,
@@ -52,10 +46,5 @@ struct ScratchDemoView: View {
                 hapticsEnabled: $hapticsEnabled
             )
         }
-    }
-
-    private func reset() {
-        card.reset()
-        progress = 0
     }
 }

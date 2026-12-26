@@ -9,7 +9,7 @@ import SwiftUI
 import UnveilKit
 
 struct SpoilerExampleView: View {
-    @State private var card = ScratchCardState()
+    @State private var card = ScratchState()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -17,11 +17,10 @@ struct SpoilerExampleView: View {
                 .font(.title2.bold())
             Text("It was her future self.")
                 .scratchSpoiler(
-                    isRevealed: $card.isRevealed,
+                    state: $card,
                     revealLabel: Text("Reveal the story ending")
                 )
                 .font(.title3)
-                .id(card.cycle)
             Text("Tap or scratch to reveal the ending.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)

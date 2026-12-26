@@ -6,12 +6,11 @@
 //
 
 import SwiftUI
+import UnveilKit
 
 struct ScratchControlsView: View {
     @Binding var brushRadius: Double
-    let isRevealed: Bool
-    let reveal: () -> Void
-    let reset: () -> Void
+    @Binding var card: ScratchState
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -28,7 +27,8 @@ struct ScratchControlsView: View {
 
     @ViewBuilder
     private var actions: some View {
-        Button("Reveal all", systemImage: "eye", action: reveal).disabled(isRevealed)
-        Button("Reset", systemImage: "arrow.counterclockwise", action: reset)
+        Button("Reveal all", systemImage: "eye") { card.reveal() }
+            .disabled(card.isRevealed)
+        Button("Reset", systemImage: "arrow.counterclockwise") { card.reset() }
     }
 }
