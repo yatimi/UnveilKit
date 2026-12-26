@@ -11,6 +11,21 @@ import Testing
 
 @MainActor
 struct TextSpoilerTests {
+    @Test func resettingScratchStateHidesTheGlyphsAgain() throws {
+        var state = ScratchState(isRevealed: true)
+        func hasVisibleText() throws -> Bool {
+            // Transparent grain isolates the underlying glyph mask.
+            let image = try render(Text(verbatim: "MMMM").scratchSpoiler(state: .constant(state), color: .clear))
+            return try (0..<image.width).contains { x in
+                try image.alpha(x: x, y: image.height / 2) > 0
+            }
+        }
+
+        #expect(try hasVisibleText())
+        state.reset()
+        #expect(try !hasVisibleText())
+    }
+
     @Test func scratchGrainFollowsEachLineWithoutASolidBacking() throws {
         let message = Text(verbatim: "A longer first line\nEnd")
         let hidden = try render(message.scratchSpoiler(isRevealed: .constant(false)))
