@@ -26,9 +26,35 @@ public extension Text {
         revealAnimation: Animation? = .easeOut(duration: 0.6),
         revealLabel: Text = Text("Reveal text")
     ) -> some View {
+        dustSpoiler(
+            isRevealed: isRevealed, revealsOnTap: revealsOnTap, color: color, particles: .standard,
+            isAnimated: isAnimated, revealAnimation: revealAnimation, revealLabel: revealLabel
+        )
+    }
+
+    /// Hides the text with custom dust particles that follow its lines.
+    ///
+    /// - Parameters:
+    ///   - isRevealed: Set to true to show the text or false to hide it again.
+    ///   - revealsOnTap: Set to false to use an external accessible control.
+    ///   - color: Particle tint. Defaults to the primary foreground color.
+    ///   - particles: A preset or custom settings relative to the text defaults.
+    ///   - isAnimated: Whether the particle field animates while covered. Reduce Motion freezes it.
+    ///   - revealAnimation: Fade for the text. Pass nil to skip the fade and particle dissolution.
+    ///   - revealLabel: VoiceOver action label while the text is hidden.
+    @MainActor
+    func dustSpoiler(
+        isRevealed: Binding<Bool>,
+        revealsOnTap: Bool = true,
+        color: Color = .primary,
+        particles: DustParticleConfiguration,
+        isAnimated: Bool = true,
+        revealAnimation: Animation? = .easeOut(duration: 0.6),
+        revealLabel: Text = Text("Reveal text")
+    ) -> some View {
         DustSpoiler(
             text: self, isRevealed: isRevealed, revealsOnTap: revealsOnTap,
-            color: color, isAnimated: isAnimated, revealAnimation: revealAnimation,
+            color: color, particles: particles, isAnimated: isAnimated, revealAnimation: revealAnimation,
             revealLabel: revealLabel
         )
     }
@@ -40,6 +66,7 @@ private struct DustSpoiler: View {
     @Binding var isRevealed: Bool
     let revealsOnTap: Bool
     let color: Color
+    let particles: DustParticleConfiguration
     let isAnimated: Bool
     let revealAnimation: Animation?
     let revealLabel: Text
@@ -52,7 +79,7 @@ private struct DustSpoiler: View {
             .overlay {
                 DustCoverLayer(
                     isRevealed: $isRevealed, revealsOnTap: revealsOnTap,
-                    color: color, background: .clear, isAnimated: isAnimated,
+                    color: color, background: .clear, particles: particles, isAnimated: isAnimated,
                     revealAnimation: revealAnimation, revealLabel: revealLabel,
                     spoilerText: text
                 )

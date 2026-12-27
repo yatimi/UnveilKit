@@ -11,6 +11,7 @@ import UnveilKit
 struct DustExampleView: View {
     @State private var isRevealed = false
     @State private var animateParticles = true
+    @State private var preset = DustPresetPicker.Preset.standard
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -20,12 +21,14 @@ struct DustExampleView: View {
                 isRevealed: $isRevealed,
                 color: .white,
                 background: Color(red: 0.13, green: 0.12, blue: 0.22),
+                particles: preset.particles,
                 isAnimated: animateParticles,
                 revealLabel: Text("Reveal the hidden landscape")
             ) {
                 LandscapeArtworkView().frame(height: 260)
             }
             .clipShape(.rect(cornerRadius: 28))
+            DustPresetPicker(selection: $preset)
             Toggle("Animate particles", isOn: $animateParticles)
             Button("Reset", systemImage: "arrow.counterclockwise") {
                 isRevealed = false

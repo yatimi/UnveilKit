@@ -9,6 +9,7 @@ import SwiftUI
 
 struct DustEmitterView: UIViewRepresentable {
     let color: Color
+    let particles: DustParticleConfiguration
     let isRevealed: Bool
     let isActive: Bool
     let isAnimated: Bool
@@ -20,6 +21,7 @@ struct DustEmitterView: UIViewRepresentable {
     func updateUIView(_ uiView: DustEmitterHost, context: Context) {
         uiView.configure(
             color: UIColor(cgColor: color.resolve(in: context.environment).cgColor),
+            particles: particles,
             revealed: isRevealed,
             active: isActive,
             animated: isAnimated,

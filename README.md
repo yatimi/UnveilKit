@@ -182,6 +182,46 @@ Set `color` to tint the particles and `background` to tint the blur.
 To open the cover only from a button, pass `revealsOnTap: false` and update
 the binding from the button’s action.
 
+### Particle presets
+
+The development version supports `.subtle`, `.standard` and `.dense` on both
+cards and text spoilers. Omitting `particles` keeps the standard appearance.
+Use a separate binding such as `@State private var messageRevealed = false`
+to reveal the message independently of the card.
+
+```swift
+DustRevealView(isRevealed: $revealed, particles: .dense) {
+    Image("Landscape").resizable().scaledToFit()
+}
+
+Text("Look under the bridge.")
+    .dustSpoiler(isRevealed: $messageRevealed, particles: .subtle)
+```
+
+Customize any preset or build a configuration from scratch. Each value
+multiplies the defaults for the surface, so 1 leaves that setting unchanged.
+
+```swift
+let particles = DustParticleConfiguration(
+    density: 1.4, sizeScale: 1.2, driftSpeed: 0.8, sizeVariation: 0.5
+)
+```
+
+| Multiplier | Range | Effect |
+| --- | --- | --- |
+| `density` | 0.25–2 | Emission relative to area, capped at 2,400 particles per second per surface |
+| `sizeScale` | 0.5–2 | Particle diameter |
+| `driftSpeed` | 0–3 | Movement speed, independent of the reveal duration |
+| `sizeVariation` | 0–2 | Spread relative to the scaled diameter. Zero gives every particle the same size |
+
+Rendering clamps values to these ranges and uses 1 for nonfinite values.
+With `driftSpeed: 0`, particles still appear and fade. Pass `isAnimated: false`
+to freeze the covered field. Reduce Motion also skips the reveal animation.
+
+While the cover animates, new particles use the updated settings as older
+particles fade. A frozen cover updates immediately. Changes made during
+the reveal apply the next time you hide the content.
+
 ## Text spoilers
 
 Apply a spoiler directly to `Text`, before padding or backgrounds. Tap the dust

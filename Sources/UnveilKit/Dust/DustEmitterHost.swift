@@ -15,7 +15,9 @@ final class DustEmitterHost: UIView {
     private var dissolution: Task<Void, Never>?
     private var revealed = true
     private var running = false
+    private var generationReadyTime: CFTimeInterval = 0
     private var particleColor = UIColor.white
+    private var parameters: DustParticleParameters
 
     private static let texture: CGImage? = {
         let format = UIGraphicsImageRendererFormat()
@@ -30,6 +32,7 @@ final class DustEmitterHost: UIView {
 
     init(frame: CGRect = .zero, isText: Bool = false) {
         self.isText = isText
+        parameters = DustParticleParameters(.standard, isText: isText)
         super.init(frame: frame)
         isUserInteractionEnabled = false
         clipsToBounds = true
@@ -37,7 +40,10 @@ final class DustEmitterHost: UIView {
 
     required init?(coder: NSCoder) { nil }
 
-    func configure(color: UIColor, revealed: Bool, active: Bool, animated: Bool, dissolves: Bool) {
+    func configure(
+        color: UIColor, particles: DustParticleConfiguration,
+        revealed: Bool, active: Bool, animated: Bool, dissolves: Bool
+    ) {
         let wasCovered = !self.revealed
         self.revealed = revealed
         running = active && (revealed ? dissolves : animated)
@@ -48,10 +54,7 @@ final class DustEmitterHost: UIView {
                 return
             }
             if wasCovered, let emitter {
-                CATransaction.begin()
-                CATransaction.setDisableActions(true)
-                emitter.birthRate = 0
-                CATransaction.commit()
+                withoutImplicitAnimations { emitter.birthRate = 0 }
                 dissolution = Task { [weak self, weak emitter] in
                     do {
                         try await Task.sleep(for: .seconds(Self.lifetime))
@@ -60,30 +63,64 @@ final class DustEmitterHost: UIView {
                     self.stop()
                 }
             }
-        } else if !wasCovered || !particleColor.isEqual(color) {
-            particleColor = color
-            rebuild()
+        } else {
+            updateCover(color: color, particles: particles, restoring: !wasCovered)
         }
         updatePlayback()
+    }
+
+    private func updateCover(color: UIColor, particles: DustParticleConfiguration, restoring: Bool) {
+        let previous = parameters
+        parameters = DustParticleParameters(particles, isText: isText)
+        if restoring || !particleColor.isEqual(color) {
+            particleColor = color
+            rebuild()
+            return
+        }
+
+        guard parameters != previous else { return }
+        let cellChanged = parameters.scale != previous.scale
+            || parameters.scaleRange != previous.scaleRange
+            || parameters.velocityRange != previous.velocityRange
+        updateField(replacingCell: cellChanged)
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
         // Keep the existing particles alive during a resize while dissolving.
         guard !revealed, emitter?.bounds.size != bounds.size else { return }
-        guard !bounds.isEmpty else {
-            stop()
+        updateField(replacingCell: false)
+        updatePlayback()
+    }
+
+    private func updateField(replacingCell: Bool) {
+        guard let emitter, !bounds.isEmpty else {
+            rebuild()
             return
         }
-        // A paused field cannot emit particles into newly visible space.
-        if let emitter, emitter.speed != 0 {
-            CATransaction.begin()
-            CATransaction.setDisableActions(true)
-            resize(emitter)
-            CATransaction.commit()
-        } else {
+        let resized = emitter.bounds.size != bounds.size
+        let rate = parameters.birthRate(for: bounds.size)
+        guard resized || replacingCell || rate != emitter.birthRate else { return }
+
+        // A frozen field needs a prewarmed generation to show the new settings.
+        guard running, emitter.speed != 0 else {
             rebuild()
+            return
         }
+        withoutImplicitAnimations {
+            if resized { position(emitter) }
+            if replacingCell { emitter.emitterCells = [makeCell()] }
+            emitter.birthRate = rate
+        }
+        // Live edits affect new particles. The previous generation takes one lifetime to disappear.
+        generationReadyTime = emitter.convertTime(CACurrentMediaTime(), from: nil) + Self.lifetime
+    }
+
+    private func withoutImplicitAnimations(_ changes: () -> Void) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
+        changes()
     }
 
     override func didMoveToWindow() {
@@ -100,15 +137,29 @@ final class DustEmitterHost: UIView {
         dissolution = nil
         emitter?.removeFromSuperlayer()
         emitter = nil
+        generationReadyTime = 0
     }
 
-    private func resize(_ emitter: CAEmitterLayer) {
+    private func position(_ emitter: CAEmitterLayer) {
         emitter.frame = bounds
         emitter.emitterPosition = CGPoint(x: emitter.bounds.midX, y: emitter.bounds.midY)
         emitter.emitterSize = bounds.size
-        // Text masks discard particles in whitespace and between glyphs.
-        let areaPerParticle: CGFloat = isText ? 4 : 35
-        emitter.birthRate = Float(min(2400, bounds.width * bounds.height / areaPerParticle))
+    }
+
+    private func makeCell() -> CAEmitterCell {
+        let cell = CAEmitterCell()
+        cell.contents = Self.texture
+        cell.color = particleColor.cgColor
+        cell.birthRate = 1
+        cell.lifetime = Float(Self.lifetime)
+        cell.velocity = 0
+        cell.velocityRange = parameters.velocityRange
+        cell.emissionRange = .pi * 2
+        cell.scale = parameters.scale
+        cell.scaleRange = parameters.scaleRange
+        cell.alphaRange = 0.3
+        cell.alphaSpeed = -0.8
+        return cell
     }
 
     private func rebuild() {
@@ -116,27 +167,15 @@ final class DustEmitterHost: UIView {
         guard !bounds.isEmpty else { return }
         let emitter = CAEmitterLayer()
         self.emitter = emitter
-        let cell = CAEmitterCell()
-        cell.contents = Self.texture
-        cell.color = particleColor.cgColor
-        cell.birthRate = 1
-        cell.lifetime = Float(Self.lifetime)
-        cell.velocity = 0
-        cell.velocityRange = 3.5
-        cell.emissionRange = .pi * 2
-        cell.scale = isText ? 0.25 : 0.175
-        cell.scaleRange = 0.075
-        cell.alphaRange = 0.3
-        cell.alphaSpeed = -0.8
-        resize(emitter)
+        position(emitter)
+        emitter.birthRate = parameters.birthRate(for: bounds.size)
         emitter.emitterShape = .rectangle
         emitter.emitterMode = .surface
-        emitter.emitterCells = [cell]
+        emitter.emitterCells = [makeCell()]
         // Prewarm a full generation, including when motion is disabled.
         emitter.speed = 0
         emitter.timeOffset = Self.lifetime
         layer.addSublayer(emitter)
-        updatePlayback()
     }
 
     private func updatePlayback() {
@@ -152,7 +191,8 @@ final class DustEmitterHost: UIView {
         } else {
             let paused = emitter.convertTime(CACurrentMediaTime(), from: nil)
             emitter.speed = 0
-            emitter.timeOffset = paused
+            // A quick pause after an edit must not freeze a mix of old and new particles.
+            emitter.timeOffset = max(paused, generationReadyTime)
         }
     }
 }

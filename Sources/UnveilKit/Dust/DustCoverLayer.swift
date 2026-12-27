@@ -17,6 +17,7 @@ struct DustCoverLayer: View {
     let revealsOnTap: Bool
     let color: Color
     let background: Color
+    let particles: DustParticleConfiguration
     let isAnimated: Bool
     let revealAnimation: Animation?
     let revealLabel: Text
@@ -29,12 +30,12 @@ struct DustCoverLayer: View {
         } label: {
             ZStack {
                 if let spoilerText {
-                    particles.mask { SpoilerTextMask(text: spoilerText) }
+                    particleField.mask { SpoilerTextMask(text: spoilerText) }
                 } else {
                     DustBacking(tint: background, reduceTransparency: reduceTransparency)
                         .opacity(isRevealed ? 0 : 1)
                         .animation(isRevealed && !reduceMotion ? revealAnimation : nil, value: isRevealed)
-                    particles
+                    particleField
                 }
             }
             .contentShape(.rect)
@@ -48,9 +49,10 @@ struct DustCoverLayer: View {
         .onDisappear { isVisible = false }
     }
 
-    private var particles: some View {
+    private var particleField: some View {
         DustEmitterView(
             color: color,
+            particles: particles,
             isRevealed: isRevealed,
             isActive: isVisible && scenePhase == .active && !reduceMotion,
             isAnimated: isAnimated,

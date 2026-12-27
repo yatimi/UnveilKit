@@ -17,6 +17,7 @@ public struct DustRevealView<Content: View>: View {
     private let revealsOnTap: Bool
     private let color: Color
     private let background: Color
+    private let particles: DustParticleConfiguration
     private let isAnimated: Bool
     private let revealAnimation: Animation?
     private let revealLabel: Text
@@ -43,10 +44,41 @@ public struct DustRevealView<Content: View>: View {
         revealLabel: Text = Text("Reveal content"),
         @ViewBuilder content: () -> Content
     ) {
+        self.init(
+            isRevealed: isRevealed, revealsOnTap: revealsOnTap, color: color, background: background,
+            particles: .standard, isAnimated: isAnimated, revealAnimation: revealAnimation,
+            revealLabel: revealLabel, content: content
+        )
+    }
+
+    /// Creates a cover with custom dust particles.
+    ///
+    /// - Parameters:
+    ///   - isRevealed: Set to true to reveal the view or false to restore the cover immediately.
+    ///   - revealsOnTap: Set to false to open only through the binding. Provide an accessible control.
+    ///   - color: Particle tint. Defaults to white.
+    ///   - background: Tint for the blur. With Reduce Transparency, the tint overlays an opaque dark base.
+    ///   - particles: A preset or custom settings for the particle field.
+    ///   - isAnimated: Whether the particle field animates while covered. Reduce Motion freezes it.
+    ///   - revealAnimation: Fade for the backing. Pass nil to skip the fade and particle dissolution.
+    ///   - revealLabel: VoiceOver action label when tap to reveal is enabled.
+    ///   - content: The view behind the cover. Its layout determines the card size.
+    public init(
+        isRevealed: Binding<Bool>,
+        revealsOnTap: Bool = true,
+        color: Color = .white,
+        background: Color = Color(white: 0.14),
+        particles: DustParticleConfiguration,
+        isAnimated: Bool = true,
+        revealAnimation: Animation? = .easeOut(duration: 0.6),
+        revealLabel: Text = Text("Reveal content"),
+        @ViewBuilder content: () -> Content
+    ) {
         self._isRevealed = isRevealed
         self.revealsOnTap = revealsOnTap
         self.color = color
         self.background = background
+        self.particles = particles
         self.isAnimated = isAnimated
         self.revealAnimation = revealAnimation
         self.revealLabel = revealLabel
@@ -59,7 +91,7 @@ public struct DustRevealView<Content: View>: View {
             .overlay {
                 DustCoverLayer(
                     isRevealed: $isRevealed, revealsOnTap: revealsOnTap, color: color, background: background,
-                    isAnimated: isAnimated, revealAnimation: revealAnimation,
+                    particles: particles, isAnimated: isAnimated, revealAnimation: revealAnimation,
                     revealLabel: revealLabel
                 )
             }
