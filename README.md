@@ -1,4 +1,9 @@
-# UnveilKit
+<h1 align="center">
+  <picture>
+    <source media="(max-width: 700px)" srcset="Documentation/Cover-mobile.svg" />
+    <img src="Documentation/Cover.svg" width="100%" alt="UnveilKit — Reveal effects for SwiftUI" />
+  </picture>
+</h1>
 
 Scratch cards, peelable stickers, tap-to-reveal effects and text spoilers for SwiftUI.
 
