@@ -9,12 +9,21 @@ import SwiftUI
 import UnveilKit
 
 struct PeelExampleView: View {
-    @State private var curled = true
-    @State private var anchor = PeelAnchor.automatic
-    @State private var finish = Finish.sunrise
-    @State private var radius = 16.0
+    @State private var settings = Settings()
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private enum Finish: String, CaseIterable {
+    private struct Settings {
+        var curled = true
+        var anchor = PeelAnchor.automatic
+        var palette = Palette.sunrise
+        var radius = 16.0
+        var material = PeelMaterial.glossy
+        var restingLift = 1.0
+
+        var style: PeelStyle { curled ? .curl(radius: radius) : .fold }
+    }
+
+    private enum Palette: String, CaseIterable {
         case aurora = "Aurora"
         case sunrise = "Sunrise"
         case lilac = "Lilac"
@@ -28,8 +37,6 @@ struct PeelExampleView: View {
         }
     }
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     private var controlLayout: AnyLayout {
         dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading))
@@ -37,56 +44,75 @@ struct PeelExampleView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Picker("Bend", selection: $curled) {
+        VStack(alignment: .leading, spacing: 16) {
+            Picker("Bend", selection: $settings.curled) {
                 Text("Fold").tag(false)
                 Text("Curl").tag(true)
             }
-            .pickerStyle(.segmented)
+            .peelPickerStyle(for: dynamicTypeSize)
 
             PeelCard(
-                anchor: anchor, style: curled ? .curl(radius: radius) : .fold,
-                colors: finish.colors, controlLayout: controlLayout
+                anchor: settings.anchor, style: settings.style,
+                material: settings.material, restingLift: settings.restingLift,
+                colors: settings.palette.colors, controlLayout: controlLayout
             )
-            .id(anchor)
 
+            Divider()
+            PeelMaterialControls(material: $settings.material, restingLift: $settings.restingLift)
             Divider()
             controlLayout {
                 Text("Pull from").accessibilityHidden(true)
                 if !dynamicTypeSize.isAccessibilitySize { Spacer() }
                 Menu {
-                    Picker("Pull from", selection: $anchor) {
+                    Picker("Pull from", selection: $settings.anchor) {
                         ForEach(PeelAnchor.allCases, id: \.self) { position in
                             Text(position.title).tag(position)
                         }
                     }
                 } label: {
                     HStack {
-                        Text(anchor.title)
+                        Text(settings.anchor.title)
                         Image(systemName: "chevron.up.chevron.down").font(.caption)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityLabel("Pull from")
-                .accessibilityValue(Text(anchor.title))
+                .accessibilityValue(Text(settings.anchor.title))
             }
-            Picker("Finish", selection: $finish) {
-                ForEach(Finish.allCases, id: \.self) { finish in
-                    Text(finish.rawValue).tag(finish)
+            Picker("Palette", selection: $settings.palette) {
+                ForEach(Palette.allCases, id: \.self) { palette in
+                    Text(palette.rawValue).tag(palette)
                 }
             }
-            .pickerStyle(.segmented)
-            if curled {
+            .peelPickerStyle(for: dynamicTypeSize)
+            if settings.curled {
                 controlLayout {
-                    Text("Curl radius")
-                    Slider(value: $radius, in: 6...32, step: 1) {
+                    Text("Curl radius").accessibilityHidden(true)
+                    Slider(value: $settings.radius, in: 6...32, step: 1) {
                         Text("Curl radius")
                     }
-                    Text("\(Int(radius)) pt")
+                    .accessibilityValue(Text("\(Int(settings.radius)) points"))
+                    Text("\(Int(settings.radius)) pt")
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
                 }
             }
+            Button("Reset settings", systemImage: "arrow.counterclockwise") {
+                settings = Settings()
+            }
+            .buttonStyle(.bordered)
+        }
+    }
+}
+
+extension Picker {
+    @ViewBuilder
+    func peelPickerStyle(for size: DynamicTypeSize) -> some View {
+        if size.isAccessibilitySize {
+            pickerStyle(.menu)
+        } else {
+            pickerStyle(.segmented)
         }
     }
 }

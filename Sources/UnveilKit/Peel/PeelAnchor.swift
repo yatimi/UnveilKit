@@ -10,7 +10,7 @@ import CoreGraphics
 /// The physical edge or corner that lifts when the user drags inward.
 /// Corners follow the pull direction. Edges lift as a straight strip.
 public enum PeelAnchor: CaseIterable, Sendable {
-    /// Choose the nearest corner at touch-down. Initially lift the bottom right corner.
+    /// Choose the nearest corner at touch-down. Start at the bottom right corner.
     case automatic
     /// Lift the top left corner.
     case topLeft
@@ -49,22 +49,32 @@ public enum PeelAnchor: CaseIterable, Sendable {
         }
     }
 
+    private func inwardTravel(_ translation: CGSize) -> (x: CGFloat, y: CGFloat) {
+        let v = inward
+        return (max(0, v.dx * translation.width), max(0, v.dy * translation.height))
+    }
+
     // Corners allow a free inward pull. An edge always lifts as a straight strip.
-    func pull(in size: CGSize, translation: CGSize = .zero) -> CGSize {
+    func pull(
+        in size: CGSize, translation: CGSize = .zero, restingLift: Double = 1
+    ) -> (direction: CGSize, displacement: CGSize) {
         let v = inward
         let lift = min(size.width, size.height) * (v.dx * v.dy == 0 ? 0.095 : 0.19)
-        return CGSize(
-            width: v.dx * (lift + max(0, v.dx * translation.width)),
-            height: v.dy * (lift + max(0, v.dy * translation.height))
-        )
+        let fraction = restingLift.isFinite ? min(1, max(0, restingLift)) : 1
+        let (x, y) = inwardTravel(translation)
+        func vector(_ offset: CGFloat) -> CGSize {
+            CGSize(width: v.dx * (offset + x), height: v.dy * (offset + y))
+        }
+
+        // Keep the original direction as a drag settles, even when the lift reaches zero.
+        let direction = vector(lift)
+        return (direction, fraction == 1 ? direction : vector(lift * fraction))
     }
 
     func shouldRelease(_ translation: CGSize, in size: CGSize, threshold: Double) -> Bool {
         guard size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0,
               translation.width.isFinite, translation.height.isFinite else { return false }
-        let v = inward
-        let x = max(0, v.dx * translation.width)
-        let y = max(0, v.dy * translation.height)
+        let (x, y) = inwardTravel(translation)
         let span = size.width * x + size.height * y
         let fraction = threshold.isFinite && threshold > 0 && threshold <= 1 ? threshold : 0.38
         // Project both the drag and the rectangle onto the pull direction.

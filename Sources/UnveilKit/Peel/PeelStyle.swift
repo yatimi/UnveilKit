@@ -12,7 +12,7 @@ public enum PeelStyle: Equatable, Sendable {
     /// A sharp crease with a flat back.
     case fold
 
-    /// A rounded bend with a reflected highlight.
+    /// A rounded bend. The sticker's ``PeelMaterial`` controls its highlights.
     /// - Parameter radius: Bend radius in points. The roll tightens for short pulls.
     ///   Zero creates a fold. Negative or nonfinite values use 16 points.
     case curl(radius: CGFloat = 16)

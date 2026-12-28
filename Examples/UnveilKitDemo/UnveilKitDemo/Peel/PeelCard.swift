@@ -11,6 +11,8 @@ import UnveilKit
 struct PeelCard: View {
     let anchor: PeelAnchor
     let style: PeelStyle
+    let material: PeelMaterial
+    let restingLift: Double
     let colors: (Color, Color)
     let controlLayout: AnyLayout
 
@@ -45,6 +47,8 @@ struct PeelCard: View {
                             .padding(20)
                     }
             }
+            .peelMaterial(material)
+            .peelRestingLift(restingLift)
 
             controlLayout {
                 Slider(value: $position, in: 0...1) { Text("Peel position") }
