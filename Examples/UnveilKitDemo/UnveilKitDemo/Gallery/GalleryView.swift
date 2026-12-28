@@ -38,6 +38,11 @@ struct GalleryView: View {
                         PeelExampleView()
                     }
                 }
+                Section("Ripple") {
+                    ExampleLink("Ripple reveal", "Tap to reveal a landscape", "water.waves", .blue) {
+                        RippleExampleView()
+                    }
+                }
             }
             .navigationTitle("UnveilKit")
         }
