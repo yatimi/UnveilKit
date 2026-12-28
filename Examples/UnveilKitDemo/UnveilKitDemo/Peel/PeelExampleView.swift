@@ -49,7 +49,7 @@ struct PeelExampleView: View {
                 Text("Fold").tag(false)
                 Text("Curl").tag(true)
             }
-            .peelPickerStyle(for: dynamicTypeSize)
+            .demoPickerStyle(for: dynamicTypeSize)
 
             PeelCard(
                 anchor: settings.anchor, style: settings.style,
@@ -84,7 +84,7 @@ struct PeelExampleView: View {
                     Text(palette.rawValue).tag(palette)
                 }
             }
-            .peelPickerStyle(for: dynamicTypeSize)
+            .demoPickerStyle(for: dynamicTypeSize)
             if settings.curled {
                 controlLayout {
                     Text("Curl radius").accessibilityHidden(true)
@@ -102,17 +102,6 @@ struct PeelExampleView: View {
                 settings = Settings()
             }
             .buttonStyle(.bordered)
-        }
-    }
-}
-
-extension Picker {
-    @ViewBuilder
-    func peelPickerStyle(for size: DynamicTypeSize) -> some View {
-        if size.isAccessibilitySize {
-            pickerStyle(.menu)
-        } else {
-            pickerStyle(.segmented)
         }
     }
 }

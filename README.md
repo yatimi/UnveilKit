@@ -10,6 +10,7 @@ Scratch cards, peelable stickers, tap-to-reveal effects and text spoilers for Sw
 | --- | --- |
 | A reward beneath a scratchable cover | [`ScratchRevealView`](#scratch-cards) with `FoilCover` or your own view |
 | A code under a peelable sticker | [`PeelRevealView`](#peel-stickers) |
+| A view with a circle expanding from a tap | [`RippleRevealView`](#ripple-reveal) |
 | Any view behind drifting particles | [`DustRevealView`](#dust) |
 | Just the text, leaving the background visible | [`.dustSpoiler` or `.scratchSpoiler`](#text-spoilers) |
 
@@ -201,6 +202,57 @@ the initial pull, and 1 keeps the original corner or edge lift. Finite values
 are clamped to 0...1 and nonfinite values use 1. The setting preserves the
 selected anchor, drag threshold and position binding.
 
+## Ripple reveal
+
+The development version adds `RippleRevealView`. Tap anywhere on the cover
+to open a circle from that point. The content sets the size of the card.
+
+```swift
+@State private var revealed = false
+
+var body: some View {
+    RippleRevealView(
+        isRevealed: $revealed,
+        style: .wave,
+        revealLabel: Text("Reveal reward")
+    ) {
+        Text("Free coffee")
+            .font(.title.bold())
+            .frame(maxWidth: .infinity, minHeight: 180)
+    } cover: {
+        Rectangle().fill(.indigo.gradient)
+            .overlay {
+                Label("Tap to reveal", systemImage: "water.waves")
+                    .foregroundStyle(.white)
+            }
+    }
+    .clipShape(.rect(cornerRadius: 24))
+}
+```
+
+| Style | Edge |
+| --- | --- |
+| `.circle` (default) | A sharp circle |
+| `.soft` | A feathered circle |
+| `.wave` | A refracted band of light on the cover |
+
+Use opaque SwiftUI artwork to conceal the content. Only `.wave` uses a Metal
+shader for the ripple. UIKit-backed views in its cover may render as placeholders.
+
+The default `origin: .touch` uses the center for VoiceOver and programmatic
+reveals. Choose `.fixed(.topLeading)` or `.fixed(UnitPoint(x: 0.3, y: 0.8))` to
+always start at a relative position. Fixed points follow the layout direction.
+Changes to style and origin apply to the next reveal.
+
+Set `revealed` to true to open, or false to immediately restore the cover,
+even during an animation. With `revealsOnTap: false`, provide an accessible
+external control. Content becomes interactive when the animation finishes,
+including any spring settling. If the scene becomes inactive during a reveal,
+the cover opens immediately.
+Use a finite, nonrepeating `revealAnimation` or pass `nil` for an instant reveal.
+Reduce Motion also skips the animation. Set `hapticsEnabled: true` to request
+success feedback when the binding changes to true.
+
 ## Dust
 
 Tap anywhere on the cover to dissolve the particles and fade out the blur.
@@ -288,7 +340,8 @@ content after your app has granted access.
 ## Demo
 
 Open [UnveilKitDemo.xcodeproj](Examples/UnveilKitDemo/UnveilKitDemo.xcodeproj)
-in Xcode and run the **UnveilKitDemo** scheme. Explore seven examples, including
+in Xcode and run the **UnveilKitDemo** scheme. Explore eight examples, including
+[ripple styles and origins](Examples/UnveilKitDemo/UnveilKitDemo/Ripple/RippleExampleView.swift),
 [peelable stickers](Examples/UnveilKitDemo/UnveilKitDemo/Peel/PeelExampleView.swift),
 [custom foil](Examples/UnveilKitDemo/UnveilKitDemo/Scratch/FoilExampleView.swift),
 [manual reveal](Examples/UnveilKitDemo/UnveilKitDemo/Scratch/ArtworkExampleView.swift)

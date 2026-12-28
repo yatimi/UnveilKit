@@ -27,18 +27,11 @@ struct DustPresetPicker: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            picker.pickerStyle(.menu)
-        } else {
-            picker.pickerStyle(.segmented)
-        }
-    }
-
-    private var picker: some View {
         Picker("Particle preset", selection: $selection) {
             ForEach(Preset.allCases, id: \.self) { preset in
                 Text(preset.rawValue).tag(preset)
             }
         }
+        .demoPickerStyle(for: dynamicTypeSize)
     }
 }

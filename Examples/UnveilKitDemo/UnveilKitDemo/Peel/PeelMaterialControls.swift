@@ -19,7 +19,7 @@ struct PeelMaterialControls: View {
                 Text("Glossy").tag(true)
                 Text("Matte").tag(false)
             }
-            .peelPickerStyle(for: dynamicTypeSize)
+            .demoPickerStyle(for: dynamicTypeSize)
 
             ColorPicker("Back tint", selection: $material.backTint)
             Grid(alignment: .leading, verticalSpacing: 12) {
