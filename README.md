@@ -165,6 +165,42 @@ opaque and decorative. The lifted corner exposes part of the content at rest.
 For a slider, use `PeelRevealView(position: $position)` with a `Double` from 0
 to 1. A short drag returns to the selected position. A completed drag sets it to 1.
 
+### Sticker material and resting lift
+
+The development version adds two modifiers to both `PeelRevealView` initializers.
+Apply them before general view modifiers like `.padding()`.
+
+```swift
+PeelRevealView(isRevealed: $revealed, anchor: .bottomRight) {
+    Text("Free coffee").frame(maxWidth: .infinity, minHeight: 160)
+}
+.peelMaterial(.matte)
+.peelRestingLift(0)
+```
+
+The default `.glossy` material preserves the original finish. `.matte` removes
+reflections from the bend and the built-in `PeelCover` while keeping the shadows
+and curved shading. Custom artwork keeps its own finish.
+
+```swift
+let material = PeelMaterial(
+    backTint: .mint.opacity(0.6),
+    shadowIntensity: 0.6,
+    highlightIntensity: 1.4
+)
+```
+
+Pass the value to `.peelMaterial(material)`. The back stays opaque as you
+reduce the tint's opacity. White preserves the original paper color.
+Shadow and highlight intensities multiply the original lighting. Use 0 to
+remove either effect or 1 for the original strength. Rendering clamps finite
+intensities to 0...2 and uses 1 for nonfinite values.
+
+`.peelRestingLift(0)` lays the closed sticker flat. A value of 0.5 halves
+the initial pull, and 1 keeps the original corner or edge lift. Finite values
+are clamped to 0...1 and nonfinite values use 1. The setting preserves the
+selected anchor, drag threshold and position binding.
+
 ## Dust
 
 Tap anywhere on the cover to dissolve the particles and fade out the blur.

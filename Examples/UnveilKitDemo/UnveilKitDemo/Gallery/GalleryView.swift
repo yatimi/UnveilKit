@@ -34,7 +34,7 @@ struct GalleryView: View {
                     }
                 }
                 Section("Peel") {
-                    ExampleLink("Peel sticker", "Fold or curl a corner", "square.on.square", .mint) {
+                    ExampleLink("Peel sticker", "Fold, curl and adjust the finish", "square.on.square", .mint) {
                         PeelExampleView()
                     }
                 }
