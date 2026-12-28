@@ -12,6 +12,8 @@ struct PeelCoverLayer<Cover: View>: View {
     let reveal: () -> Void
     let style: PeelStyle
     let anchor: PeelAnchor
+    let material: PeelMaterial
+    let restingLift: Double
     let threshold: Double
     let cornerRadius: CGFloat
     let animation: Animation?
@@ -31,14 +33,16 @@ struct PeelCoverLayer<Cover: View>: View {
     var body: some View {
         GeometryReader { proxy in
             let origin = anchor == .automatic ? lastCorner : anchor
+            let pull = origin.pull(in: proxy.size, translation: drag.translation, restingLift: restingLift)
             cover
                 .environment(\.isRevealCoverHidden, open)
+                .environment(\.peelHighlightIntensity, material.resolvedHighlight)
                 .frame(width: proxy.size.width, height: proxy.size.height)
                 .drawingGroup()
                 .modifier(PeelEffect(
-                    pull: origin.pull(in: proxy.size, translation: drag.translation),
-                    progress: progress,
-                    radius: style.radius, cornerRadius: cornerRadius
+                    direction: pull.direction, displacement: pull.displacement,
+                    progress: progress, radius: style.radius, cornerRadius: cornerRadius,
+                    material: material
                 ))
                 .animation(reduceMotion ? nil : animation, value: open)
                 .contentShape(.rect)
@@ -100,15 +104,20 @@ struct PeelCoverLayer<Cover: View>: View {
 }
 
 private struct PeelEffect: ViewModifier, Animatable {
-    var pull: CGSize
+    var direction: CGSize
+    var displacement: CGSize
     var progress: Double
     var radius: Double
     let cornerRadius: CGFloat
+    let material: PeelMaterial
 
-    nonisolated var animatableData: AnimatablePair<CGSize.AnimatableData, AnimatablePair<Double, Double>> {
-        get { .init(pull.animatableData, .init(progress, radius)) }
+    typealias PullData = AnimatablePair<CGSize.AnimatableData, CGSize.AnimatableData>
+
+    nonisolated var animatableData: AnimatablePair<PullData, AnimatablePair<Double, Double>> {
+        get { .init(.init(direction.animatableData, displacement.animatableData), .init(progress, radius)) }
         set {
-            pull.animatableData = newValue.first
+            direction.animatableData = newValue.first.first
+            displacement.animatableData = newValue.first.second
             progress = newValue.second.first
             radius = newValue.second.second
         }
@@ -119,9 +128,10 @@ private struct PeelEffect: ViewModifier, Animatable {
             Color.clear
         } else {
             content.colorEffect(ShaderLibrary.bundle(.module).peelSticker(
-                .boundingRect, .float2(pull), .float(progress), .float(radius),
-                .float(cornerRadius)
-            ))
+                .boundingRect, .float2(direction), .float2(displacement),
+                .float(progress), .float(radius), .float(cornerRadius),
+                .color(material.backTint), .float(material.resolvedShadow), .float(material.resolvedHighlight)
+            ), isEnabled: progress != 0 || displacement != .zero)
         }
     }
 }

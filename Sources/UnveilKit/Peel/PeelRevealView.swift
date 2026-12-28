@@ -27,6 +27,8 @@ public struct PeelRevealView<Content: View, Cover: View>: View {
     @Binding private var position: Double
     private let style: PeelStyle
     private let anchor: PeelAnchor
+    private var material: PeelMaterial = .glossy
+    private var restingLift: Double = 1
     private let threshold: Double
     private let cornerRadius: CGFloat
     private let animation: Animation?
@@ -120,6 +122,27 @@ public struct PeelRevealView<Content: View, Cover: View>: View {
         self.cover = cover()
     }
 
+    /// Sets the sticker's back tint, shadows and highlights.
+    ///
+    /// The default is ``PeelMaterial/glossy``. A custom cover keeps its own
+    /// artwork. Only ``PeelCover`` adjusts its front reflections to the material.
+    public func peelMaterial(_ material: PeelMaterial) -> Self {
+        var copy = self
+        copy.material = material
+        return copy
+    }
+
+    /// Sets how far the selected corner or edge lifts when the sticker is closed.
+    ///
+    /// Use 0 for a flat sticker or 1 for the original lift. Finite values are
+    /// clamped to 0...1 and nonfinite values use 1. This leaves the drag
+    /// threshold and the position binding unchanged.
+    public func peelRestingLift(_ amount: Double) -> Self {
+        var copy = self
+        copy.restingLift = amount
+        return copy
+    }
+
     var progress: Double {
         position.isFinite ? min(1, max(0, position)) : 0
     }
@@ -131,7 +154,8 @@ public struct PeelRevealView<Content: View, Cover: View>: View {
             .overlay {
                 PeelCoverLayer(
                     progress: progress, reveal: { position = 1 },
-                    style: style, anchor: anchor, threshold: threshold,
+                    style: style, anchor: anchor, material: material,
+                    restingLift: restingLift, threshold: threshold,
                     cornerRadius: cornerRadius, animation: animation, revealLabel: revealLabel,
                     cover: cover
                 )

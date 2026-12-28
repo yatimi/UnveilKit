@@ -23,14 +23,14 @@ struct PeelTests {
 
     @Test(arguments: PeelAnchor.allCases)
     func releaseUsesOnlyInwardTravel(_ anchor: PeelAnchor) {
-        let lift = anchor.pull(in: size)
+        let lift = anchor.pull(in: size).displacement
         func travel(_ fraction: CGFloat) -> CGSize {
             CGSize(
                 width: lift.width == 0 ? 0 : copysign(size.width, lift.width) * fraction,
                 height: lift.height == 0 ? 0 : copysign(size.height, lift.height) * fraction
             )
         }
-        #expect(anchor.pull(in: size, translation: travel(-1)) == lift)
+        #expect(anchor.pull(in: size, translation: travel(-1)).displacement == lift)
         #expect(!anchor.shouldRelease(travel(-1), in: size, threshold: 0.5))
         #expect(!anchor.shouldRelease(travel(0.49), in: size, threshold: 0.5))
         #expect(anchor.shouldRelease(travel(0.5), in: size, threshold: 0.5))
@@ -49,18 +49,50 @@ struct PeelTests {
     @Test func edgeIgnoresSidewaysMovement() {
         let drag = CGSize(width: 800, height: -30)
         let anchor = PeelAnchor.bottom
-        #expect(anchor.pull(in: size, translation: drag).width == 0)
+        #expect(anchor.pull(in: size, translation: drag).displacement.width == 0)
         #expect(!anchor.shouldRelease(drag, in: size, threshold: 0.38))
     }
 
     @Test func cornerAndEdgeLiftScaleWithTheShortSide() {
         let corner = PeelAnchor.bottomRight
-        let lift = corner.pull(in: size)
+        let lift = corner.pull(in: size).displacement
         #expect(lift == CGSize(width: -38, height: -38))
-        #expect(corner.pull(in: CGSize(width: 200, height: 300)) == lift)
-        #expect(PeelAnchor.left.pull(in: size) == CGSize(width: 19, height: 0))
+        #expect(corner.pull(in: CGSize(width: 200, height: 300)).displacement == lift)
+        #expect(PeelAnchor.left.pull(in: size).displacement == CGSize(width: 19, height: 0))
         let drag = CGSize(width: -20, height: 10)
-        #expect(corner.pull(in: size, translation: drag) == CGSize(width: -58, height: -38))
+        #expect(corner.pull(in: size, translation: drag).displacement == CGSize(width: -58, height: -38))
+    }
+
+    @Test(arguments: PeelAnchor.allCases)
+    func restingLiftOnlyScalesTheInitialDisplacement(_ anchor: PeelAnchor) {
+        let original = anchor.pull(in: size)
+        let flat = anchor.pull(in: size, restingLift: 0)
+        let half = anchor.pull(in: size, restingLift: 0.5)
+        #expect(original.direction == original.displacement)
+        #expect(original.direction != .zero)
+        #expect(flat.direction == original.direction)
+        #expect(flat.displacement == .zero)
+        #expect(half.direction == original.direction)
+        #expect(half.displacement.width == original.displacement.width / 2)
+        #expect(half.displacement.height == original.displacement.height / 2)
+    }
+
+    @Test func flatCornerKeepsItsDirectionAsADragSettles() {
+        let anchor = PeelAnchor.topLeft
+        for distance in [CGFloat(24), 1, 0.04, 0.03, 0] {
+            let drag = CGSize(width: distance, height: -20)
+            let pull = anchor.pull(in: size, translation: drag, restingLift: 0)
+            #expect(pull.displacement == CGSize(width: distance, height: 0))
+            #expect(pull.direction == CGSize(width: 38 + distance, height: 38))
+        }
+    }
+
+    @Test func restingLiftIsBoundedAndUsesTheOriginalLiftForNonfiniteValues() {
+        let anchor = PeelAnchor.left
+        #expect(anchor.pull(in: size, restingLift: -1).displacement == .zero)
+        for amount in [Double.nan, .infinity, -.infinity, 2] {
+            #expect(anchor.pull(in: size, restingLift: amount).displacement == anchor.pull(in: size).displacement)
+        }
     }
 
     @Test func interruptedDragCannotResumeFromItsOldOrigin() {

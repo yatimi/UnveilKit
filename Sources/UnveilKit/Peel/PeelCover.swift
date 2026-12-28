@@ -7,16 +7,17 @@
 
 import SwiftUI
 
-/// A glossy, two-color finish that fills its proposed size.
+/// A two-color finish that fills its proposed size.
 ///
 /// Use this as the cover of a ``PeelRevealView``. Add a label with
 /// `overlay` to keep the lettering attached to the sticker.
 @MainActor
 public struct PeelCover: View {
+    @Environment(\.peelHighlightIntensity) private var highlightIntensity
     private let startColor: Color
     private let endColor: Color
 
-    /// Creates a finish with a wave of reflected light.
+    /// Creates a two-color finish. The sticker's ``PeelMaterial`` controls the reflected light.
     ///
     /// - Parameters:
     ///   - startColor: The opaque tint near the top left. Defaults to rose.
@@ -31,7 +32,11 @@ public struct PeelCover: View {
 
     public var body: some View {
         Color.white.colorEffect(ShaderLibrary.bundle(.module).peelFinish(
-            .boundingRect, .color(startColor), .color(endColor)
+            .boundingRect, .color(startColor), .color(endColor), .float(highlightIntensity)
         ))
     }
+}
+
+extension EnvironmentValues {
+    @Entry var peelHighlightIntensity: Double = 1
 }
