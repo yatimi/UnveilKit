@@ -12,7 +12,7 @@ struct GalleryView: View {
         NavigationStack {
             List {
                 Section("Scratch") {
-                    ExampleLink("Scratch card", "Brush size and progress", "hand.draw.fill", .indigo) {
+                    playground("Scratch", "Brush, cover and opening threshold", "hand.draw.fill", .indigo) {
                         ScratchDemoView()
                     }
                     ExampleLink("Metallic foil", "Tint and reflection", "sparkles", .orange) {
