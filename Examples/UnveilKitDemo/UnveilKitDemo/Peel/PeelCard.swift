@@ -9,57 +9,69 @@ import SwiftUI
 import UnveilKit
 
 struct PeelCard: View {
-    let anchor: PeelAnchor
-    let style: PeelStyle
-    let material: PeelMaterial
-    let restingLift: Double
-    let colors: (Color, Color)
-    let controlLayout: AnyLayout
-
-    @State private var position = 0.0
+    let settings: PeelSettings
+    let height: CGFloat
+    @Binding var position: Double
 
     var body: some View {
-        VStack(spacing: 14) {
-            PeelRevealView(
-                position: $position, style: style, anchor: anchor,
-                revealLabel: Text("Reveal discount code")
-            ) {
-                VStack(spacing: 10) {
-                    Text("20% OFF")
-                        .font(.caption.bold())
-                        .tracking(2)
-                        .foregroundStyle(.mint)
-                    Text(verbatim: "UNVEIL20")
-                        .font(.system(.largeTitle, design: .monospaced, weight: .bold))
-                        .minimumScaleFactor(0.55)
-                        .lineLimit(1)
-                        .foregroundStyle(.white)
-                }
-                .padding(24)
-                .frame(maxWidth: .infinity, minHeight: 210)
-                .background(Color(red: 0.065, green: 0.075, blue: 0.16))
-            } cover: {
-                PeelCover(startColor: colors.0, endColor: colors.1)
-                    .overlay {
-                        Label("Hold and peel", systemImage: "hand.draw.fill")
-                            .font(.headline)
-                            .foregroundStyle(.black)
-                            .padding(20)
-                    }
+        let colors = settings.palette.colors
+        PeelRevealView(
+            position: $position, style: settings.style, anchor: settings.anchor,
+            revealThreshold: settings.threshold, cornerRadius: settings.cornerRadius,
+            revealAnimation: settings.animated ? .easeInOut(duration: 0.52) : nil,
+            hapticsEnabled: settings.haptics, revealLabel: Text("Reveal discount code")
+        ) {
+            VStack(spacing: 10) {
+                Text("20% OFF")
+                    .font(.caption.bold())
+                    .tracking(2)
+                    .foregroundStyle(.mint)
+                Text(verbatim: "UNVEIL20")
+                    .font(.system(.largeTitle, design: .monospaced, weight: .bold))
+                    .minimumScaleFactor(0.55)
+                    .lineLimit(1)
+                    .foregroundStyle(.white)
             }
-            .peelMaterial(material)
-            .peelRestingLift(restingLift)
-
-            controlLayout {
-                Slider(value: $position, in: 0...1) { Text("Peel position") }
-                Button(
-                    position == 1 ? "Reset" : "Reveal",
-                    systemImage: position == 1 ? "arrow.counterclockwise" : "play.fill"
-                ) {
-                    position = position == 1 ? 0 : 1
+            .padding(16)
+            .frame(maxWidth: .infinity, minHeight: height)
+            .background(Color(red: 0.065, green: 0.075, blue: 0.16))
+        } cover: {
+            PeelCover(startColor: colors.start.color, endColor: colors.end.color)
+                .overlay {
+                    Label("Hold and peel", systemImage: "hand.draw.fill")
+                        .font(.headline)
+                        .foregroundStyle(.black)
+                        .multilineTextAlignment(.center)
+                        .padding(16)
                 }
-                .buttonStyle(.bordered)
-            }
         }
+        .peelMaterial(settings.material)
+        .peelRestingLift(settings.restingLift)
+
+        VStack(alignment: .leading, spacing: 2) {
+            let percent = positionLabel
+            Text("Peel position · \(percent)")
+                .font(.subheadline)
+                .monospacedDigit()
+                .accessibilityHidden(true)
+            Slider(value: $position, in: 0...1) { Text("Peel position") }
+                .accessibilityValue(percent)
+        }
+        actions
+    }
+
+    var actions: RevealActions {
+        RevealActions(
+            canReveal: position < 1, canReset: position > 0,
+            reveal: { position = 1 }, reset: { position = 0 }
+        )
+    }
+
+    // A continuous slider can be almost open while the cover still blocks interaction.
+    private var positionLabel: Text {
+        let format = FloatingPointFormatStyle<Double>.Percent().precision(.fractionLength(0))
+        if position > 0 && position < 0.01 { return Text("<\(Text(0.01, format: format))") }
+        if position < 1 && position > 0.99 { return Text(">\(Text(0.99, format: format))") }
+        return Text(position, format: format)
     }
 }

@@ -10,41 +10,26 @@ import UnveilKit
 
 struct ScratchDemoView: View {
     @State private var card = ScratchState()
-    @State private var progress = 0.0
-    @State private var brushRadius = 24.0
-    @State private var automaticReveal = true
-    @State private var threshold = 0.65
-    @State private var animatedReveal = true
-    @State private var hapticsEnabled = false
+    @State private var settings = ScratchSettings()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            ScratchRevealView(
-                state: $card,
-                brushRadius: brushRadius,
-                completion: automaticReveal ? .automatic(threshold: threshold) : .manual,
-                revealAnimation: animatedReveal ? .easeOut(duration: 0.25) : nil,
-                hapticsEnabled: hapticsEnabled,
-                onProgressChange: { progress = $0 }
-            ) {
-                ScratchRewardView()
-            } cover: {
-                ScratchCoverView()
+        PlaygroundView(
+            title: "Scratch",
+            wideControlsHeight: 180,
+            source: settings.swiftExample(in:),
+            restore: {
+                settings = ScratchSettings()
+                card.reset()
             }
-            .clipShape(.rect(cornerRadius: 28))
-            .accessibilityElement(children: .contain)
-            ScratchProgressView(
-                progress: progress,
-                isRevealed: card.isRevealed,
-                threshold: automaticReveal ? threshold : nil
-            )
-            ScratchControlsView(brushRadius: $brushRadius, card: $card)
-            ScratchSettingsView(
-                automaticReveal: $automaticReveal,
-                threshold: $threshold,
-                animatedReveal: $animatedReveal,
-                hapticsEnabled: $hapticsEnabled
-            )
+        ) { height in
+            ScratchCard(card: $card, settings: settings, height: height)
+        } controls: {
+            ScratchControlsView(settings: $settings)
+        }
+        .onChange(of: settings.cover) {
+            if card.isRevealed { card.reset() }
         }
     }
 }
+
+#Preview { NavigationStack { ScratchDemoView() } }

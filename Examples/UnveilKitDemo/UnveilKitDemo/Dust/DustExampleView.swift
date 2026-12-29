@@ -9,33 +9,32 @@ import SwiftUI
 import UnveilKit
 
 struct DustExampleView: View {
-    @State private var isRevealed = false
-    @State private var animateParticles = true
-    @State private var preset = DustPresetPicker.Preset.standard
+    @State private var revealed = false
+    @State private var settings = DustSettings()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Tap anywhere on the dust to reveal the landscape.")
-                .foregroundStyle(.secondary)
+        PlaygroundView(title: "Dust", source: settings.swiftExample(in:), restore: {
+            settings = DustSettings()
+            revealed = false
+        }) { height in
             DustRevealView(
-                isRevealed: $isRevealed,
-                color: .white,
-                background: Color(red: 0.13, green: 0.12, blue: 0.22),
-                particles: preset.particles,
-                isAnimated: animateParticles,
-                revealLabel: Text("Reveal the hidden landscape")
+                isRevealed: $revealed, revealsOnTap: settings.revealsOnTap,
+                color: settings.color, background: settings.background,
+                particles: settings.particles, isAnimated: settings.animated,
+                revealLabel: Text("Reveal the landscape")
             ) {
-                LandscapeArtworkView().frame(height: 260)
+                LandscapeArtworkView().frame(height: height)
             }
             .clipShape(.rect(cornerRadius: 28))
-            DustPresetPicker(selection: $preset)
-            Toggle("Animate particles", isOn: $animateParticles)
-            Button("Reset", systemImage: "arrow.counterclockwise") {
-                isRevealed = false
-            }
-            .buttonStyle(.bordered)
+
+            RevealActions(isRevealed: $revealed)
+        } controls: {
+            DustControls(settings: $settings)
+        }
+        .onChange(of: settings) {
+            if revealed { revealed = false }
         }
     }
 }
 
-#Preview { ScrollView { DustExampleView().padding() } }
+#Preview { NavigationStack { DustExampleView() } }

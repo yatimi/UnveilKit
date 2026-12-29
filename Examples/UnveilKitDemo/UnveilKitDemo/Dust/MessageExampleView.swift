@@ -10,7 +10,7 @@ import UnveilKit
 
 struct MessageExampleView: View {
     @State private var isRevealed = false
-    @State private var preset = DustPresetPicker.Preset.standard
+    @State private var preset = DustSettings.Preset.standard
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {

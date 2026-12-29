@@ -6,24 +6,36 @@
 //
 
 import SwiftUI
+import UnveilKit
 
 struct ScratchCoverView: View {
+    let cover: ScratchSettings.Cover
+
     var body: some View {
-        ZStack {
+        background.overlay {
+            Label("Scratch here", systemImage: "hand.draw.fill")
+                .font(.headline)
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
+                .background(.black.opacity(0.75), in: .rect(cornerRadius: 24))
+                .padding()
+        }
+    }
+
+    @ViewBuilder
+    private var background: some View {
+        switch cover.finish {
+        case .solid:
+            cover.solidColor
+        case .gradient:
             LinearGradient(
-                colors: [Color(red: 0.89, green: 0.92, blue: 0.96), Color(red: 0.65, green: 0.72, blue: 0.83)],
+                colors: [cover.startColor, cover.endColor],
                 startPoint: .topLeading, endPoint: .bottomTrailing
             )
-            VStack(spacing: 12) {
-                Image(systemName: "hand.draw")
-                    .font(.largeTitle)
-                    .accessibilityHidden(true)
-                Text("Scratch here").font(.title2.bold())
-                Text("Hold, then drag").font(.callout)
-            }
-            .multilineTextAlignment(.center)
-            .foregroundStyle(Color(red: 0.12, green: 0.18, blue: 0.29))
-            .padding(24)
+        case .foil:
+            FoilCover(tint: cover.foilTint, isAnimated: cover.reflection)
         }
     }
 }

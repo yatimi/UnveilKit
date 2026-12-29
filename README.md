@@ -340,9 +340,15 @@ content after your app has granted access.
 ## Demo
 
 Open [UnveilKitDemo.xcodeproj](Examples/UnveilKitDemo/UnveilKitDemo.xcodeproj)
-in Xcode and run the **UnveilKitDemo** scheme. Explore eight examples, including
-[ripple styles and origins](Examples/UnveilKitDemo/UnveilKitDemo/Ripple/RippleExampleView.swift),
-[peelable stickers](Examples/UnveilKitDemo/UnveilKitDemo/Peel/PeelExampleView.swift),
-[custom foil](Examples/UnveilKitDemo/UnveilKitDemo/Scratch/FoilExampleView.swift),
-[manual reveal](Examples/UnveilKitDemo/UnveilKitDemo/Scratch/ArtworkExampleView.swift)
-and a [tappable text spoiler](Examples/UnveilKitDemo/UnveilKitDemo/Dust/MessageExampleView.swift).
+in Xcode and run the **UnveilKitDemo** scheme. Choose a playground to adjust the
+[scratch brush and cover](Examples/UnveilKitDemo/UnveilKitDemo/Scratch/ScratchDemoView.swift),
+[dust particles](Examples/UnveilKitDemo/UnveilKitDemo/Dust/DustExampleView.swift),
+[sticker material and position](Examples/UnveilKitDemo/UnveilKitDemo/Peel/PeelExampleView.swift)
+or [ripple style and origin](Examples/UnveilKitDemo/UnveilKitDemo/Ripple/RippleExampleView.swift).
+
+Tap **Code** to preview a SwiftUI view with your settings, then **Copy Code** to
+copy it. The example starts covered and uses sample content. Use the same
+UnveilKit version as the demo in your app.
+
+The **Examples** section also shows metallic foil, manual scratching and two
+ways to hide text.
