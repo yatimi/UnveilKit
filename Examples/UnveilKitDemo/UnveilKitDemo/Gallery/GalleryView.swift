@@ -26,7 +26,7 @@ struct GalleryView: View {
                     }
                 }
                 Section("Dust") {
-                    ExampleLink("Dust particles", "Tap to reveal", "aqi.medium", .purple) {
+                    playground("Dust", "Particle density, color and motion", "aqi.medium", .purple) {
                         DustExampleView()
                     }
                     ExampleLink("Hidden message", "Tap the text", "envelope.fill", .blue) {

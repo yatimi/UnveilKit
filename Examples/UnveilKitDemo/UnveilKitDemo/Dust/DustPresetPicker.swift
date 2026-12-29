@@ -6,29 +6,14 @@
 //
 
 import SwiftUI
-import UnveilKit
 
 struct DustPresetPicker: View {
-    enum Preset: String, CaseIterable {
-        case subtle = "Subtle"
-        case standard = "Standard"
-        case dense = "Dense"
-
-        var particles: DustParticleConfiguration {
-            switch self {
-            case .subtle: .subtle
-            case .standard: .standard
-            case .dense: .dense
-            }
-        }
-    }
-
-    @Binding var selection: Preset
+    @Binding var selection: DustSettings.Preset
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Picker("Particle preset", selection: $selection) {
-            ForEach(Preset.allCases, id: \.self) { preset in
+            ForEach(DustSettings.Preset.allCases, id: \.self) { preset in
                 Text(preset.rawValue).tag(preset)
             }
         }
