@@ -9,15 +9,19 @@ import SwiftUI
 
 /// A rectangular scratch surface with caller-provided content and cover.
 ///
-/// Tap to erase one brush mark. A drag starts after 24 points of movement
+/// Tap to clear a brush-sized spot. A drag starts after 24 points of movement
 /// and includes the path from touch-down. In a scroll view, hold briefly
 /// before scratching along the scroll direction.
 ///
 /// Setting `isRevealed` to true removes the cover. Setting it back restores it.
 /// Use ``ScratchState/reset()`` to clear partial scratches while still covered.
 /// Layout size or display-scale changes also reset partial progress.
-/// Coverage is approximate and rectangular, even when the caller clips the view.
-/// This is a visual effect, not a security boundary: content stays in the hierarchy.
+///
+/// Coverage is approximate and rectangular, even when you clip the view.
+/// The progress callback reports the initial value and subsequent changes.
+/// Automatic completion can jump straight to 1 without reporting the threshold.
+///
+/// The content stays in the hierarchy. Supply sensitive values only after authorization.
 @MainActor
 public struct ScratchRevealView<Content: View, Cover: View>: View {
     @Binding private var state: ScratchState
@@ -42,7 +46,7 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
     ///   - revealAnimation: Animation for opening. Pass nil for an instant reveal. Reset is immediate.
     ///   - hapticsEnabled: Request success feedback on opening, including programmatic reveals.
     ///   - revealLabel: VoiceOver action label for opening without scratching.
-    ///   - onProgressChange: Main actor callback with approximate coverage from 0 to 1. Opening reports 1.
+    ///   - onProgressChange: Approximate coverage from 0 to 1, delivered on the main actor.
     ///   - content: The hidden view. Its layout determines the card size.
     ///   - cover: The layer to scratch away. Use opaque artwork to conceal the content.
     public init(

@@ -19,7 +19,9 @@ public struct ScratchState: Sendable {
     // A partial reset must be observable even when isRevealed stays false.
     private(set) var resetGeneration: UInt = 0
 
-    /// Creates a covered surface by default.
+    /// Creates the initial state for a scratch card or text spoiler.
+    ///
+    /// - Parameter isRevealed: Whether the surface starts open.
     public init(isRevealed: Bool = false) {
         self.isRevealed = isRevealed
     }

@@ -34,6 +34,12 @@ public struct DustParticleConfiguration: Equatable, Sendable {
     public var sizeVariation: Double
 
     /// Creates a configuration with standard values for any omitted settings.
+    ///
+    /// - Parameters:
+    ///   - density: Emission rate relative to the surface's standard rate.
+    ///   - sizeScale: Multiplier for particle diameter.
+    ///   - driftSpeed: Motion multiplier. Use zero for particles that fade in place.
+    ///   - sizeVariation: Spread around the scaled diameter. Use zero for uniform sizes.
     public init(
         density: Double = 1,
         sizeScale: Double = 1,

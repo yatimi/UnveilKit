@@ -10,7 +10,7 @@ import CoreGraphics
 /// The physical edge or corner that lifts when the user drags inward.
 /// Corners follow the pull direction. Edges lift as a straight strip.
 public enum PeelAnchor: CaseIterable, Sendable {
-    /// Choose the nearest corner at touch-down. Start at the bottom right corner.
+    /// The nearest corner at touch-down, with an initial lift at the bottom right.
     case automatic
     /// Lift the top left corner.
     case topLeft

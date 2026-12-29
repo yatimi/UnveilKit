@@ -12,11 +12,11 @@ public extension Text {
     ///
     /// - Parameters:
     ///   - isRevealed: Set to true to show the text or false to hide it again.
-    ///   - revealsOnTap: Set to false to use an external accessible control.
+    ///   - revealsOnTap: Set to false to use an accessible external control.
     ///   - color: Particle tint. Defaults to the primary foreground color.
     ///   - isAnimated: Whether the dust drifts while covered.
     ///   - revealAnimation: Fade for the text. Pass nil to skip the fade and particle dissolution.
-    ///   - revealLabel: VoiceOver action label while the text is hidden.
+    ///   - revealLabel: VoiceOver action label when tap to reveal is enabled.
     @MainActor
     func dustSpoiler(
         isRevealed: Binding<Bool>,
@@ -36,12 +36,12 @@ public extension Text {
     ///
     /// - Parameters:
     ///   - isRevealed: Set to true to show the text or false to hide it again.
-    ///   - revealsOnTap: Set to false to use an external accessible control.
+    ///   - revealsOnTap: Set to false to use an accessible external control.
     ///   - color: Particle tint. Defaults to the primary foreground color.
     ///   - particles: A preset or custom settings relative to the text defaults.
     ///   - isAnimated: Whether the particle field animates while covered. Reduce Motion freezes it.
     ///   - revealAnimation: Fade for the text. Pass nil to skip the fade and particle dissolution.
-    ///   - revealLabel: VoiceOver action label while the text is hidden.
+    ///   - revealLabel: VoiceOver action label when tap to reveal is enabled.
     @MainActor
     func dustSpoiler(
         isRevealed: Binding<Bool>,

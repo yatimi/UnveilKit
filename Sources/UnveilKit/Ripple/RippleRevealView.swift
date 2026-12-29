@@ -10,14 +10,16 @@ import SwiftUI
 /// A cover that opens in a circle from a tap or a fixed point.
 ///
 /// Set the binding to true to open the cover or false to restore it immediately.
+/// Changes to ``RippleStyle`` and ``RippleOrigin`` take effect on the next reveal.
+///
 /// The content determines the size and stays in the hierarchy. Only supply sensitive
 /// content after granting access.
 ///
 /// ```swift
-/// RippleRevealView(isRevealed: $revealed, style: .wave) {
+/// RippleRevealView(isRevealed: $revealed, style: .wave, revealLabel: Text("Reveal reward")) {
 ///     Text("Free coffee").frame(maxWidth: .infinity, minHeight: 160)
 /// } cover: {
-///     Color.indigo
+///     Rectangle().fill(.indigo.gradient)
 /// }
 /// ```
 @MainActor

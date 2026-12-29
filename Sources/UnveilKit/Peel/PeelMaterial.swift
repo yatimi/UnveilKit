@@ -28,6 +28,11 @@ public struct PeelMaterial: Equatable, Sendable {
     public var highlightIntensity: Double
 
     /// Creates a material with the glossy defaults for any omitted settings.
+    ///
+    /// - Parameters:
+    ///   - backTint: Color blended into the paper. Opacity controls tint strength.
+    ///   - shadowIntensity: Shadow multiplier. Use zero to remove shadows.
+    ///   - highlightIntensity: Reflection multiplier. Use zero for a matte finish.
     public init(
         backTint: Color = .white,
         shadowIntensity: Double = 1,

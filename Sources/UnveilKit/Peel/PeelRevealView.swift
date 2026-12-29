@@ -82,7 +82,8 @@ public struct PeelRevealView<Content: View, Cover: View>: View {
     ///
     /// - Parameters:
     ///   - position: Resting position from 0 (covered) to 1 (open). A short drag
-    ///     returns here. A completed drag writes 1. This binding does not track the finger.
+    ///     returns here. A completed drag writes 1. The binding stays at rest during a drag.
+    ///     The release threshold depends on the drag distance alone, regardless of the starting position.
     ///     Values are clamped for display. Nonfinite values display the closed sticker.
     ///   - style: A rounded curl by default. Choose `.fold` for a sharp crease.
     ///   - anchor: Where to start peeling. Defaults to the nearest corner at touch-down.
@@ -126,6 +127,9 @@ public struct PeelRevealView<Content: View, Cover: View>: View {
     ///
     /// The default is ``PeelMaterial/glossy``. A custom cover keeps its own
     /// artwork. Only ``PeelCover`` adjusts its front reflections to the material.
+    ///
+    /// - Parameter material: The lighting and back tint for the sticker.
+    /// - Returns: A sticker with the selected finish.
     public func peelMaterial(_ material: PeelMaterial) -> Self {
         var copy = self
         copy.material = material
@@ -137,6 +141,9 @@ public struct PeelRevealView<Content: View, Cover: View>: View {
     /// Use 0 for a flat sticker or 1 for the original lift. Finite values are
     /// clamped to 0...1 and nonfinite values use 1. This leaves the drag
     /// threshold and the position binding unchanged.
+    ///
+    /// - Parameter amount: The fraction of the original lift to keep.
+    /// - Returns: A sticker with the adjusted resting lift.
     public func peelRestingLift(_ amount: Double) -> Self {
         var copy = self
         copy.restingLift = amount

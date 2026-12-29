@@ -7,10 +7,15 @@
 
 import SwiftUI
 
-/// Reveals content with a dissolving cover through a field of drifting particles.
-/// Tap to open; set the binding to false to cover the content again immediately.
-/// Existing particles dissolve as the blurred cover fades. This visual effect
-/// keeps content in the hierarchy and is not a security boundary.
+/// A blurred cover that dissolves into drifting particles.
+///
+/// Tap to reveal the content. Set the binding to `false` to restore the cover immediately.
+/// Changing the particle tint replaces the entire field while the view is covered.
+/// Use ``DustParticleConfiguration`` to adjust the field. Reduce Motion freezes
+/// the particles and skips the reveal animation.
+///
+/// Colors and silhouettes can show through the blur. Supply sensitive content
+/// only after authorization.
 @MainActor
 public struct DustRevealView<Content: View>: View {
     @Binding private var isRevealed: Bool
