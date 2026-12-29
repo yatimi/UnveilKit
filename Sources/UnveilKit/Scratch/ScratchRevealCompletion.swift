@@ -14,7 +14,7 @@ public enum ScratchRevealCompletion: Equatable, Sendable {
     /// If the binding declines the request, progress updates continue. Another request
     /// requires a new threshold crossing.
     /// Invalid thresholds disable automatic completion. Changing the threshold
-    /// applies to existing progress; it does not reset or conceal revealed content.
+    /// applies to existing progress without resetting or hiding revealed content.
     case automatic(threshold: Double)
 
     func shouldReveal(progress: Double) -> Bool {

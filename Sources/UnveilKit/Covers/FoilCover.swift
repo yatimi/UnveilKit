@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// A decorative metallic cover with an optional moving reflection.
-/// Use it in `ScratchRevealView`'s cover builder or as a standalone background.
+/// Use it as the cover of a ``ScratchRevealView`` or as a standalone background.
 /// Scratch, peel and ripple covers pause the reflection when revealed. Reduce Motion
 /// and inactive scenes also use a static finish.
 @MainActor
