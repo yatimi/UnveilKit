@@ -39,12 +39,26 @@ struct GalleryView: View {
                     }
                 }
                 Section("Ripple") {
-                    ExampleLink("Ripple reveal", "Tap to reveal a landscape", "water.waves", .blue) {
+                    playground("Ripple", "Wave style, origin and duration", "water.waves", .blue) {
                         RippleExampleView()
                     }
                 }
             }
             .navigationTitle("UnveilKit")
+        }
+    }
+
+    private func playground<Destination: View>(
+        _ title: LocalizedStringKey,
+        _ subtitle: LocalizedStringKey,
+        _ symbol: String,
+        _ tint: Color,
+        @ViewBuilder destination: @escaping () -> Destination
+    ) -> some View {
+        NavigationLink {
+            destination()
+        } label: {
+            ExampleLabel(title: title, subtitle: subtitle, symbol: symbol, tint: tint)
         }
     }
 }

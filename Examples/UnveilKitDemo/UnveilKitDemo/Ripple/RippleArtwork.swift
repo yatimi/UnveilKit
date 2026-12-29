@@ -9,22 +9,19 @@ import SwiftUI
 import UnveilKit
 
 struct RippleArtwork: View {
-    enum Finish: String, CaseIterable {
-        case solid = "Solid"
-        case gradient = "Gradient"
-        case foil = "Foil"
-    }
-
-    let finish: Finish
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let finish: CoverFinish
     let revealsOnTap: Bool
 
     var body: some View {
         background
             .overlay {
                 VStack(spacing: 10) {
-                    Image(systemName: "water.waves")
-                        .font(.largeTitle)
-                    Text(revealsOnTap ? "Tap to reveal" : "Hidden landscape")
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Image(systemName: "water.waves")
+                            .font(.largeTitle)
+                    }
+                    Text(revealsOnTap ? "Tap to reveal" : "Use Reveal")
                         .font(.headline)
                         .multilineTextAlignment(.center)
                 }
@@ -41,11 +38,7 @@ struct RippleArtwork: View {
             Color.indigo
         case .gradient:
             LinearGradient(
-                colors: [
-                    Color(red: 0.08, green: 0.73, blue: 0.8),
-                    Color(red: 0.12, green: 0.27, blue: 0.66),
-                    Color(red: 0.26, green: 0.12, blue: 0.55)
-                ],
+                colors: RippleSettings.gradientColors.map(\.color),
                 startPoint: .topLeading, endPoint: .bottomTrailing
             )
             .overlay {
