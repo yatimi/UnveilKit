@@ -5,16 +5,25 @@
   </picture>
 </h1>
 
-Add interactive reveal effects to SwiftUI views. Scratch off foil, peel back a
-sticker, dissolve a cloud of dust, or reveal a photo with a ripple.
+<p align="center">
+  Scratch off foil, peel back a sticker, or tap to reveal SwiftUI views and text.
+</p>
 
-**iOS 17+** · **Swift 6** · **No dependencies** · [Quick start](#quick-start) · [Demo Playground](#demo) · [MIT](LICENSE)
+<p align="center">
+  <strong>iOS 17+</strong> · <strong>Swift 6</strong> · <strong>No dependencies</strong><br>
+  <a href="#installation">Install</a> · <a href="#quick-start">Quick start</a> · <a href="#demo">Playground</a> · <a href="LICENSE">MIT</a>
+</p>
 
-**Guides** · [Scratch](Documentation/Scratch.md) · [Peel](Documentation/Peel.md) · [Dust](Documentation/Dust.md) · [Ripple](Documentation/Ripple.md) · [Text spoilers](#text-spoilers)
+<p align="center">
+  <a href="Documentation/Scratch.md">Scratch</a> · <a href="Documentation/Peel.md">Peel</a> · <a href="Documentation/Dust.md">Dust</a> · <a href="Documentation/Ripple.md">Ripple</a> · <a href="#text-spoilers">Spoilers</a>
+</p>
 
-| [Scratch](#scratch-cards) | [Peel](#peel-stickers) |
-| :---: | :---: |
-| [![Scratching away metallic foil reveals mountains at sunset](Documentation/Scratch.gif)](Documentation/Scratch.md) | [![A sticker curls back to reveal a discount code](Documentation/Peel.gif)](Documentation/Peel.md) |
+<p align="center">
+  <a href="Documentation/Scratch.md"><img src="Documentation/Scratch.gif" width="348" alt="Scratch — gold foil scratches away to reveal a free coffee reward" /></a>
+  <a href="Documentation/Peel.md"><img src="Documentation/Peel.gif" width="348" alt="Peel — a sticker curls back to reveal a discount code" /></a><br>
+  <a href="Documentation/Dust.md"><img src="Documentation/Dust.gif" width="348" alt="Dust — drifting particles dissolve to reveal a mountain landscape" /></a>
+  <a href="Documentation/Ripple.md"><img src="Documentation/Ripple.gif" width="348" alt="Ripple — a wave spreads from a tap to reveal the landscape" /></a>
+</p>
 
 ## Installation
 
@@ -69,14 +78,31 @@ to open the sticker programmatically or `false` to put it back.
 
 ## Demo
 
-The **Demo Playground** uses the local package. Start from a checkout of `develop`.
+Try all four effects in the **Demo Playground** and copy a SwiftUI view with your settings.
 
-1. Open [UnveilKitDemo.xcodeproj](Examples/UnveilKitDemo/UnveilKitDemo.xcodeproj) in your checkout and run the **UnveilKitDemo** scheme on an iOS simulator.
-2. Choose **Scratch**, **Dust**, **Peel** or **Ripple**. Adjust the settings and try the gesture in the live preview.
-3. Tap **Code** to inspect the generated SwiftUI view, then **Copy Code**.
+In a checkout of `develop`, open [UnveilKitDemo.xcodeproj](Examples/UnveilKitDemo/UnveilKitDemo.xcodeproj)
+and run the **UnveilKitDemo** scheme on an iOS simulator.
 
-The example starts covered and includes sample content. Use the same version
-of UnveilKit in your app as in the demo.
+<p align="center">
+  <a href="Documentation/Playground/Gallery.png"><picture>
+    <source media="(max-width: 730px)" srcset="Documentation/Playground/Gallery.png" width="348" />
+    <img src="Documentation/Playground/Gallery.png" width="230" alt="Gallery — choose Scratch, Dust, Peel or Ripple under Playgrounds" />
+  </picture></a>
+  <a href="Documentation/Playground/Customize.png"><picture>
+    <source media="(max-width: 730px)" srcset="Documentation/Playground/Customize.png" width="348" />
+    <img src="Documentation/Playground/Customize.png" width="230" alt="Customize — Ripple with the Soft style selected and a gradient cover" />
+  </picture></a>
+  <a href="Documentation/Playground/CopyCode.png"><picture>
+    <source media="(max-width: 730px)" srcset="Documentation/Playground/CopyCode.png" width="348" />
+    <img src="Documentation/Playground/CopyCode.png" width="230" alt="Copy Code — the generated RippleRevealView uses the soft style and a fixed center origin" />
+  </picture></a>
+</p>
+
+1. Under **Playgrounds**, choose **Ripple**.
+2. Select **Soft**, set **Origin** to **Center**, then tap the cover.
+3. Tap **Code** to see `style: .soft` and `origin: .fixed(.center)`, then tap **Copy Code**.
+
+The example starts covered. Use the same UnveilKit version as the demo and replace the sample content.
 
 See how the demo implements
 [Metallic foil](Examples/UnveilKitDemo/UnveilKitDemo/Scratch/FoilExampleView.swift),
