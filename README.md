@@ -78,14 +78,31 @@ to open the sticker programmatically or `false` to put it back.
 
 ## Demo
 
-The **Demo Playground** uses the local package. Start from a checkout of `develop`.
+Try all four effects in the **Demo Playground** and copy a SwiftUI view with your settings.
 
-1. Open [UnveilKitDemo.xcodeproj](Examples/UnveilKitDemo/UnveilKitDemo.xcodeproj) in your checkout and run the **UnveilKitDemo** scheme on an iOS simulator.
-2. Choose **Scratch**, **Dust**, **Peel** or **Ripple**. Adjust the settings and try the gesture in the live preview.
-3. Tap **Code** to inspect the generated SwiftUI view, then **Copy Code**.
+In a checkout of `develop`, open [UnveilKitDemo.xcodeproj](Examples/UnveilKitDemo/UnveilKitDemo.xcodeproj)
+and run the **UnveilKitDemo** scheme on an iOS simulator.
 
-The example starts covered and includes sample content. Use the same version
-of UnveilKit in your app as in the demo.
+<p align="center">
+  <a href="Documentation/Playground/Gallery.png"><picture>
+    <source media="(max-width: 730px)" srcset="Documentation/Playground/Gallery.png" width="348" />
+    <img src="Documentation/Playground/Gallery.png" width="230" alt="Gallery — choose Scratch, Dust, Peel or Ripple under Playgrounds" />
+  </picture></a>
+  <a href="Documentation/Playground/Customize.png"><picture>
+    <source media="(max-width: 730px)" srcset="Documentation/Playground/Customize.png" width="348" />
+    <img src="Documentation/Playground/Customize.png" width="230" alt="Customize — Ripple with the Soft style selected and a gradient cover" />
+  </picture></a>
+  <a href="Documentation/Playground/CopyCode.png"><picture>
+    <source media="(max-width: 730px)" srcset="Documentation/Playground/CopyCode.png" width="348" />
+    <img src="Documentation/Playground/CopyCode.png" width="230" alt="Copy Code — the generated RippleRevealView uses the soft style and a fixed center origin" />
+  </picture></a>
+</p>
+
+1. Under **Playgrounds**, choose **Ripple**.
+2. Select **Soft**, set **Origin** to **Center**, then tap the cover.
+3. Tap **Code** to see `style: .soft` and `origin: .fixed(.center)`, then tap **Copy Code**.
+
+The example starts covered. Use the same UnveilKit version as the demo and replace the sample content.
 
 See how the demo implements
 [Metallic foil](Examples/UnveilKitDemo/UnveilKitDemo/Scratch/FoilExampleView.swift),
