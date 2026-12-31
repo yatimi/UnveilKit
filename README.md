@@ -5,16 +5,25 @@
   </picture>
 </h1>
 
-Add interactive reveal effects to SwiftUI views. Scratch off foil, peel back a
-sticker, dissolve a cloud of dust, or reveal a photo with a ripple.
+<p align="center">
+  Scratch off foil, peel back a sticker, or tap to reveal SwiftUI views and text.
+</p>
 
-**iOS 17+** · **Swift 6** · **No dependencies** · [Quick start](#quick-start) · [Demo Playground](#demo) · [MIT](LICENSE)
+<p align="center">
+  <strong>iOS 17+</strong> · <strong>Swift 6</strong> · <strong>No dependencies</strong><br>
+  <a href="#installation">Install</a> · <a href="#quick-start">Quick start</a> · <a href="#demo">Playground</a> · <a href="LICENSE">MIT</a>
+</p>
 
-**Guides** · [Scratch](Documentation/Scratch.md) · [Peel](Documentation/Peel.md) · [Dust](Documentation/Dust.md) · [Ripple](Documentation/Ripple.md) · [Text spoilers](#text-spoilers)
+<p align="center">
+  <a href="Documentation/Scratch.md">Scratch</a> · <a href="Documentation/Peel.md">Peel</a> · <a href="Documentation/Dust.md">Dust</a> · <a href="Documentation/Ripple.md">Ripple</a> · <a href="#text-spoilers">Spoilers</a>
+</p>
 
-| [Scratch](#scratch-cards) | [Peel](#peel-stickers) |
-| :---: | :---: |
-| [![Scratching away metallic foil reveals mountains at sunset](Documentation/Scratch.gif)](Documentation/Scratch.md) | [![A sticker curls back to reveal a discount code](Documentation/Peel.gif)](Documentation/Peel.md) |
+<p align="center">
+  <a href="Documentation/Scratch.md"><img src="Documentation/Scratch.gif" width="348" alt="Scratch — gold foil scratches away to reveal a free coffee reward" /></a>
+  <a href="Documentation/Peel.md"><img src="Documentation/Peel.gif" width="348" alt="Peel — a sticker curls back to reveal a discount code" /></a><br>
+  <a href="Documentation/Dust.md"><img src="Documentation/Dust.gif" width="348" alt="Dust — drifting particles dissolve to reveal a mountain landscape" /></a>
+  <a href="Documentation/Ripple.md"><img src="Documentation/Ripple.gif" width="348" alt="Ripple — a wave spreads from a tap to reveal the landscape" /></a>
+</p>
 
 ## Installation
 
