@@ -61,10 +61,15 @@ Progress estimates the fraction of the card's rectangle that is clear, including
 any clipped corners. In manual mode, progress can reach 1 while the card
 remains closed. Use `isRevealed` to check whether the content is interactive.
 
-`onProgressChange` reports the initial value and subsequent updates. When
-automatic opening succeeds, progress can jump straight to 1. Avoid waiting
-for an exact value like 0.65 in the callback. Reset reports 0. A change in
-size or display scale clears partial progress.
+`onProgressChange` reports the initial value and subsequent changes. Changing
+the completion rule alone doesn't repeat the last value. Automatic opening
+can jump straight to 1, so avoid waiting for an exact value like 0.65.
+Opening a fully scratched card won't report 1 twice.
+
+A reset reports 0 even if the card is untouched. If you reset and reveal
+in the same SwiftUI update, the callback reflects only the final state.
+Changing the size or display scale clears partial progress. Only marks on
+the new surface count toward automatic opening.
 
 Use a threshold greater than 0 and at most 1. Invalid values disable automatic
 opening. A new threshold applies to existing progress. If a custom binding
