@@ -73,7 +73,8 @@ threshold crossing.
 
 ## Brush and cover
 
-The brush radius defaults to 24 points and stays fixed for each gesture.
+The brush radius defaults to 24 points and stays fixed for each gesture,
+even if the stroke pauses and resumes. A new radius takes effect on the next gesture.
 Tap once to clear a single spot. Replace `FoilCover` in the example with any
 opaque SwiftUI artwork. For instance, use this expression inside `cover`.
 

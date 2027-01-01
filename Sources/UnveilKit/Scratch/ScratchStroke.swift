@@ -7,7 +7,7 @@
 
 import CoreGraphics
 
-/// Keep the radius fixed during continuous movement. After a missing sample,
+/// Keep the radius fixed for the whole gesture. After a missing sample,
 /// resume at the next valid point instead of drawing back to the gesture origin.
 enum ScratchStroke {
     case idle
@@ -17,11 +17,12 @@ enum ScratchStroke {
 
     mutating func interrupt(untilEnd: Bool = false) {
         switch self {
-        case .idle, .cancelled:
-            return
-        case .drawing, .interrupted:
-            // Layout changes can resume at the next point. An explicit reset waits for lift.
-            self = untilEnd ? .cancelled : .interrupted(radius: nil)
+        case let .drawing(_, radius):
+            self = untilEnd ? .cancelled : .interrupted(radius: radius)
+        case .interrupted where untilEnd:
+            self = .cancelled
+        case .idle, .interrupted, .cancelled:
+            break
         }
     }
 

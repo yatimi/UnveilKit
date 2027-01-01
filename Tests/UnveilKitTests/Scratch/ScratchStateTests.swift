@@ -115,7 +115,8 @@ struct ScratchStateTests {
         }
     }
 
-    @Test func resetIgnoresTheRestOfTheDragAndAllocatesOnlyOnTheNextStroke() {
+    @Test(arguments: [false, true])
+    func resetIgnoresTheRestOfTheDragAndAllocatesOnlyOnTheNextStroke(interrupted: Bool) {
         var allocations = 0
         weak var activeMask: ScratchMask?
         let surface = ScratchSurface { size, scale in
@@ -129,6 +130,7 @@ struct ScratchStateTests {
         surface.update(from: .zero, to: point, radius: 10)
         #expect(surface.progress > 0)
         #expect(activeMask != nil)
+        if interrupted { surface.interruptStroke() }
 
         var state = ScratchState()
         let previous = ScratchRevealState(state: state, surface: surface, completion: .manual)

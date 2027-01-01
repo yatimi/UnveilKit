@@ -106,26 +106,36 @@ struct ScratchSurfaceTests {
         #expect(surface.progress == 0)
 
         surface.configure(size: size, displayScale: 1)
-        surface.update(from: CGPoint(x: 90, y: 90), to: CGPoint(x: 90, y: 90), radius: 5)
-        #expect(abs(surface.progress - Double.pi * 25 / 10_000) < 0.002)
+        // The layout recovered before lift. Resume with the original 10-point brush.
+        surface.update(from: .zero, to: CGPoint(x: 90, y: 90), radius: 5)
+        #expect(abs(surface.progress - Double.pi * 100 / 10_000) < 0.002)
     }
 
-    @Test(arguments: [false, true])
-    func interruptedStrokeDoesNotBridgeTheGap(resize: Bool) throws {
+    @Test(arguments: [false, true], [false, true])
+    func interruptedStrokeKeepsItsRadiusWithoutBridgingTheGap(changeScale: Bool, interruptAgain: Bool) throws {
         let surface = ScratchSurface()
         surface.configure(size: CGSize(width: 100, height: 100), displayScale: 1)
         surface.update(from: CGPoint(x: 10, y: 10), to: CGPoint(x: 20, y: 20), radius: 5)
         let previous = surface.progress
-        if resize {
+        if changeScale {
             surface.configure(size: CGSize(width: 100, height: 100), displayScale: 2)
         } else {
             surface.interruptStroke()
         }
+        if interruptAgain { surface.interruptStroke() }
         let next = CGPoint(x: 90, y: 90)
-        surface.update(from: CGPoint(x: 10, y: 10), to: next, radius: 5)
+        surface.update(from: CGPoint(x: 10, y: 10), to: next, radius: 20)
         let image = try #require(surface.image)
         #expect(try image.alpha(x: image.width / 2, y: image.height / 2) == 255)
-        let added = surface.progress - (resize ? 0 : previous)
+        // A 20-point brush would also erase this pixel, 15 points left of the new mark.
+        #expect(try image.alpha(x: image.width * 75 / 100, y: image.height * 90 / 100) == 255)
+        let added = surface.progress - (changeScale ? 0 : previous)
         #expect(abs(added - Double.pi * 25 / 10_000) < 0.002)
+
+        surface.endStroke()
+        let before = surface.progress
+        let center = CGPoint(x: 50, y: 50)
+        surface.update(from: center, to: center, radius: 20)
+        #expect(abs(surface.progress - before - Double.pi * 400 / 10_000) < 0.002)
     }
 }
