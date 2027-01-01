@@ -42,12 +42,17 @@ struct ScratchStateTests {
         host.rootView = card(step: 2)
         host.view.layoutIfNeeded()
         state.reset()
+        state.reveal()
         host.rootView = card(step: 3)
+        host.view.layoutIfNeeded()
+        #expect(reported == [0, 0, 1])
+        state.reset()
+        host.rootView = card(step: 4)
         host.view.layoutIfNeeded()
 
         #expect(reported == [0, 0, 1, 0])
         for identifiers in [contentIDs, coverIDs] {
-            #expect(identifiers.count == 4)
+            #expect(identifiers.count == 5)
             #expect(Set(identifiers).count == 1)
         }
     }
@@ -106,16 +111,17 @@ struct ScratchStateTests {
             let current = ScratchRevealState(state: state, surface: surface, completion: .manual)
             #expect(current != previous)
             var reported: [Double] = []
-            current.apply(from: previous, to: surface, requestReveal: {
+            let binding = Binding(get: { state }, set: { _ in
                 Issue.record("Reset requested a reveal")
-                return false
-            }) { reported.append($0) }
+            })
+            current.apply(from: previous, to: surface, state: binding) { reported.append($0) }
             #expect(surface.image == nil)
             #expect(reported == [0])
         }
     }
 
-    @Test func resetIgnoresTheRestOfTheDragAndAllocatesOnlyOnTheNextStroke() {
+    @Test(arguments: [false, true])
+    func resetIgnoresTheRestOfTheDragAndAllocatesOnlyOnTheNextStroke(interrupted: Bool) {
         var allocations = 0
         weak var activeMask: ScratchMask?
         let surface = ScratchSurface { size, scale in
@@ -129,12 +135,13 @@ struct ScratchStateTests {
         surface.update(from: .zero, to: point, radius: 10)
         #expect(surface.progress > 0)
         #expect(activeMask != nil)
+        if interrupted { surface.interruptStroke() }
 
         var state = ScratchState()
         let previous = ScratchRevealState(state: state, surface: surface, completion: .manual)
         state.reset()
         let current = ScratchRevealState(state: state, surface: surface, completion: .manual)
-        current.apply(from: previous, to: surface, requestReveal: { false }, onProgressChange: { _ in })
+        current.apply(from: previous, to: surface, state: .constant(state)) { _ in }
         #expect(activeMask == nil)
         surface.update(from: .zero, to: point, radius: 10)
         surface.interruptStroke()

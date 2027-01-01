@@ -77,7 +77,7 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
     ///   - revealAnimation: Animation for opening. Pass nil for an instant reveal. Reset is immediate.
     ///   - hapticsEnabled: Request success feedback on opening, including programmatic reveals.
     ///   - revealLabel: VoiceOver action label for opening without scratching.
-    ///   - onProgressChange: Approximate coverage from 0 to 1. Reset reports 0 and opening reports 1.
+    ///   - onProgressChange: Approximate coverage from 0 to 1. Reset reports 0 even if already at 0.
     ///   - content: The hidden view. Its layout determines the card size.
     ///   - cover: The layer to scratch away. Use opaque artwork to conceal the content.
     public init(
@@ -146,10 +146,7 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
                 current.apply(
                     from: previous,
                     to: surface,
-                    requestReveal: {
-                        state.reveal()
-                        return state.isRevealed
-                    },
+                    state: $state,
                     onProgressChange: onProgressChange
                 )
             }

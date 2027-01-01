@@ -5,10 +5,13 @@
 //  Created by Artem Zabihailo on 25.12.2026.
 //
 
+import SwiftUI
+
 /// Observe the binding and the threshold decision together so a reset takes
 /// precedence over changes to the completion rule in the same update.
 struct ScratchRevealState: Equatable {
     private let generation: UInt
+    private let layoutRevision: UInt
     private let isRevealed: Bool
     private let progress: Double
     private let shouldReveal: Bool
@@ -16,6 +19,7 @@ struct ScratchRevealState: Equatable {
     @MainActor
     init(state: ScratchState, surface: ScratchSurface, completion: ScratchRevealCompletion) {
         generation = state.resetGeneration
+        layoutRevision = surface.layoutRevision
         isRevealed = state.isRevealed
         // Discard the previous cycle before evaluating a new threshold or reporting progress.
         progress = !isRevealed && generation == surface.generation ? surface.progress : 0
@@ -26,17 +30,34 @@ struct ScratchRevealState: Equatable {
     func apply(
         from previous: Self,
         to surface: ScratchSurface,
-        requestReveal: () -> Bool,
+        state: Binding<ScratchState>,
         onProgressChange: (Double) -> Void
     ) {
+        // A child can reset or reveal the card before this onChange runs.
+        guard matches(state.wrappedValue) else { return }
+
         if isRevealed || previous.isRevealed || generation != surface.generation {
             surface.reset(to: generation)
-            onProgressChange(isRevealed ? 1 : 0)
+            surface.reportProgress(isRevealed ? 1 : 0, to: onProgressChange)
             return
         }
 
-        // Ask once per crossing. A declined write leaves the surface interactive.
-        if shouldReveal, !previous.shouldReveal, requestReveal() { return }
-        onProgressChange(progress)
+        // The cover can clear its marks between body evaluation and onChange.
+        guard layoutRevision == surface.layoutRevision else { return }
+
+        let wasAtThreshold = layoutRevision == previous.layoutRevision && previous.shouldReveal
+        if shouldReveal, !wasAtThreshold {
+            state.wrappedValue.reveal()
+            // An accepted reveal or a reset in the setter gets its own snapshot.
+            guard matches(state.wrappedValue) else { return }
+        }
+
+        // More input preserves the crossing but supersedes the older coverage value.
+        guard progress == surface.progress else { return }
+        surface.reportProgress(progress, to: onProgressChange)
+    }
+
+    private func matches(_ state: ScratchState) -> Bool {
+        generation == state.resetGeneration && isRevealed == state.isRevealed
     }
 }

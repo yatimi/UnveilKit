@@ -12,6 +12,7 @@ import Observation
 @Observable
 final class ScratchSurface {
     private(set) var generation: UInt = 0
+    private(set) var layoutRevision: UInt = 0
 
     // SwiftUI builds the new content before onChange clears the previous marks.
     func image(for generation: UInt) -> CGImage? {
@@ -26,6 +27,7 @@ final class ScratchSurface {
 
     private(set) var progress: Double = 0
 
+    @ObservationIgnored private var lastReportedProgress: Double?
     @ObservationIgnored private var mask: ScratchMask?
     @ObservationIgnored private var coverage: ScratchCoverage?
     @ObservationIgnored private var stroke = ScratchStroke.idle
@@ -43,13 +45,26 @@ final class ScratchSurface {
         self.size = size
         self.displayScale = displayScale
         stroke.interrupt()
+        // The next mark can restore exactly the same coverage before SwiftUI observes zero.
+        if progress > 0 { layoutRevision &+= 1 }
         clearMarks()
     }
 
     func reset(to generation: UInt) {
+        // Only zero may repeat on reset. A reset and reveal can arrive together.
+        if self.generation != generation, lastReportedProgress == 0 {
+            lastReportedProgress = nil
+        }
         self.generation = generation
         stroke.interrupt(untilEnd: true)
         clearMarks()
+    }
+
+    func reportProgress(_ value: Double, to onProgressChange: (Double) -> Void) {
+        // A snapshot can be discarded or superseded by an automatic reveal.
+        guard value != lastReportedProgress else { return }
+        lastReportedProgress = value
+        onProgressChange(value)
     }
 
     private func clearMarks() {
