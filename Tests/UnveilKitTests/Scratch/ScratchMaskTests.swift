@@ -35,7 +35,7 @@ struct ScratchMaskTests {
         func render() throws -> CGImage {
             let renderer = ImageRenderer(content:
                 Color.red.frame(width: 100, height: 100).mask {
-                    ScratchMaskView(surface: surface, state: state, animation: nil)
+                    ScratchMaskView(surface: surface, state: state)
                 }
             )
             return try #require(renderer.cgImage)

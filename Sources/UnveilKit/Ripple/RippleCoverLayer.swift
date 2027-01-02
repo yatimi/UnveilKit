@@ -70,6 +70,7 @@ struct RippleCoverLayer<Cover: View>: View {
             .accessibilityLabel(revealLabel)
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { requestReveal(at: nil) }
+            .accessibilityHidden(isRevealed || phase != .covered)
             .disabled(!interactive)
     }
 

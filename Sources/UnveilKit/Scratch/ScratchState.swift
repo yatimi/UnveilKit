@@ -12,7 +12,8 @@ import SwiftUI
 /// Store one value per surface in `@State` and pass its binding to the view.
 /// The view keeps its own scratch marks and reports coverage separately.
 public struct ScratchState: Sendable {
-    /// Whether the cover has been removed and the content is interactive.
+    /// Whether the surface has started or completed a full reveal.
+    /// Interaction with the content waits for the opening animation to finish.
     /// In manual mode, scratching alone leaves this false even at full coverage.
     public private(set) var isRevealed: Bool
 

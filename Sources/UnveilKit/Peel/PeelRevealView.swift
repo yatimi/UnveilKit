@@ -14,6 +14,9 @@ import SwiftUI
 /// 24 points of movement, even for a smaller release threshold. In a scroll
 /// view, hold briefly before peeling along the scroll direction.
 ///
+/// The content becomes interactive once the sticker finishes opening.
+/// Moving the position below 1 disables interaction immediately.
+///
 /// A lifted corner can expose part of the view at rest. Keep sensitive
 /// content out of the hierarchy until authorized.
 ///
@@ -40,15 +43,15 @@ public struct PeelRevealView<Content: View, Cover: View>: View {
     /// Creates a sticker controlled by a Boolean binding.
     ///
     /// - Parameters:
-    ///   - isRevealed: Whether the sticker is off. Set to false to cover the view again.
+    ///   - isRevealed: Set to true to open the sticker or false to cover the view again.
     ///   - style: A rounded curl by default. Choose `.fold` for a sharp crease.
     ///   - anchor: Where to start peeling. Defaults to the nearest corner at touch-down.
     ///   - revealThreshold: Inward drag as a fraction of the card span along the pull.
     ///     Release at or beyond this fraction to open. Values outside (0, 1] use 0.38.
     ///   - cornerRadius: Corner radius of the card and its folded back in points.
     ///     Use zero for square corners. Invalid values use 24.
-    ///   - revealAnimation: Animation for opening and resetting. Pass `nil` for instant changes.
-    ///     Reduce Motion disables automatic animations.
+    ///   - revealAnimation: A finite, nonrepeating animation for opening and resetting.
+    ///     Pass `nil` for instant changes. Reduce Motion disables automatic animations.
     ///   - hapticsEnabled: Request success feedback on opening. Defaults to false.
     ///   - revealLabel: VoiceOver action label while covered. Avoid including the hidden value.
     ///   - content: The view underneath. Its layout determines the card size.
@@ -91,8 +94,8 @@ public struct PeelRevealView<Content: View, Cover: View>: View {
     ///     Release at or beyond this fraction to open. Values outside (0, 1] use 0.38.
     ///   - cornerRadius: Corner radius of the card and its folded back in points.
     ///     Use zero for square corners. Invalid values use 24.
-    ///   - revealAnimation: Animation for opening and resetting. Pass `nil` for instant changes.
-    ///     Reduce Motion disables automatic animations.
+    ///   - revealAnimation: A finite, nonrepeating animation for opening and resetting.
+    ///     Pass `nil` for instant changes. Reduce Motion disables automatic animations.
     ///   - hapticsEnabled: Request success feedback on opening. Defaults to false.
     ///   - revealLabel: VoiceOver action label while covered. Avoid including the hidden value.
     ///   - content: The view underneath. Its layout determines the card size.
@@ -151,26 +154,29 @@ public struct PeelRevealView<Content: View, Cover: View>: View {
     }
 
     var progress: Double {
-        position.isFinite ? min(1, max(0, position)) : 0
+        let value = position
+        return value.isFinite ? min(1, max(0, value)) : 0
     }
 
     public var body: some View {
-        let open = progress == 1
-        content
-            .revealInteraction(isRevealed: open)
-            .overlay {
-                PeelCoverLayer(
-                    progress: progress, reveal: { position = 1 },
-                    style: style, anchor: anchor, material: material,
-                    restingLift: restingLift, threshold: threshold,
-                    cornerRadius: cornerRadius, animation: animation, revealLabel: revealLabel,
-                    cover: cover
-                )
-                .id(anchor)
-            }
-            .clipShape(.rect(cornerRadius: cornerRadius, style: .circular))
-            .sensoryFeedback(.success, trigger: open) { _, revealed in
-                hapticsEnabled && revealed
-            }
+        let displayedProgress = progress
+        let open = displayedProgress == 1
+        RevealTransition(isRevealed: open, animation: animation, animatesReset: true) { transition in
+            content
+                .revealInteraction(enabled: transition.isInteractive)
+                .overlay {
+                    PeelCoverLayer(
+                        progress: displayedProgress, reveal: { position = 1 },
+                        style: style, anchor: anchor, material: material,
+                        restingLift: restingLift, threshold: threshold,
+                        cornerRadius: cornerRadius, transition: transition, revealLabel: revealLabel,
+                        cover: cover
+                    )
+                }
+        }
+        .clipShape(.rect(cornerRadius: cornerRadius, style: .circular))
+        .sensoryFeedback(.success, trigger: open) { _, revealed in
+            hapticsEnabled && revealed
+        }
     }
 }

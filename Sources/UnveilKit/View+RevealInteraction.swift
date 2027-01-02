@@ -9,10 +9,10 @@ import SwiftUI
 
 extension View {
     // Apply before overlay so the cover keeps its own gestures and VoiceOver action.
-    func revealInteraction(isRevealed: Bool) -> some View {
-        disabled(!isRevealed)
-            .allowsHitTesting(isRevealed)
-            .accessibilityHidden(!isRevealed)
+    func revealInteraction(enabled: Bool) -> some View {
+        disabled(!enabled)
+            .allowsHitTesting(enabled)
+            .accessibilityHidden(!enabled)
     }
 
     func revealDrag(

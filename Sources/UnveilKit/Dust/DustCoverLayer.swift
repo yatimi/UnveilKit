@@ -19,7 +19,7 @@ struct DustCoverLayer: View {
     let background: Color
     let particles: DustParticleConfiguration
     let isAnimated: Bool
-    let revealAnimation: Animation?
+    let transition: RevealAnimation
     let revealLabel: Text
     var spoilerText: Text?
 
@@ -34,7 +34,7 @@ struct DustCoverLayer: View {
                 } else {
                     DustBacking(tint: background, reduceTransparency: reduceTransparency)
                         .opacity(isRevealed ? 0 : 1)
-                        .animation(isRevealed && !reduceMotion ? revealAnimation : nil, value: isRevealed)
+                        .modifier(transition)
                     particleField
                 }
             }
@@ -56,7 +56,7 @@ struct DustCoverLayer: View {
             isRevealed: isRevealed,
             isActive: isVisible && scenePhase == .active && !reduceMotion,
             isAnimated: isAnimated,
-            dissolves: revealAnimation != nil,
+            dissolves: transition.animation != nil,
             isText: spoilerText != nil
         )
     }

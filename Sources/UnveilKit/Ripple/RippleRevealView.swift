@@ -75,7 +75,7 @@ public struct RippleRevealView<Content: View, Cover: View>: View {
 
     public var body: some View {
         content
-            .revealInteraction(isRevealed: isRevealed && phase == .revealed)
+            .revealInteraction(enabled: isRevealed && phase == .revealed)
             .overlay {
                 RippleCoverLayer(
                     isRevealed: $isRevealed, phase: $phase, style: style, origin: origin,

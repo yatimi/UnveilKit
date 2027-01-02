@@ -15,7 +15,8 @@ public extension Text {
     ///   - revealsOnTap: Set to false to use an accessible external control.
     ///   - color: Particle tint. Defaults to the primary foreground color.
     ///   - isAnimated: Whether the dust drifts while covered.
-    ///   - revealAnimation: Fade for the text. Pass nil to skip the fade and particle dissolution.
+    ///   - revealAnimation: A finite, nonrepeating fade. Links become interactive after the fade.
+    ///     Pass nil to skip the fade and particle dissolution.
     ///   - revealLabel: VoiceOver action label when tap to reveal is enabled.
     @MainActor
     func dustSpoiler(
@@ -40,7 +41,8 @@ public extension Text {
     ///   - color: Particle tint. Defaults to the primary foreground color.
     ///   - particles: A preset or custom settings relative to the text defaults.
     ///   - isAnimated: Whether the particle field animates while covered. Reduce Motion freezes it.
-    ///   - revealAnimation: Fade for the text. Pass nil to skip the fade and particle dissolution.
+    ///   - revealAnimation: A finite, nonrepeating fade. Links become interactive after the fade.
+    ///     Pass nil to skip the fade and particle dissolution.
     ///   - revealLabel: VoiceOver action label when tap to reveal is enabled.
     @MainActor
     func dustSpoiler(
@@ -61,7 +63,6 @@ public extension Text {
 }
 
 private struct DustSpoiler: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let text: Text
     @Binding var isRevealed: Bool
     let revealsOnTap: Bool
@@ -72,17 +73,19 @@ private struct DustSpoiler: View {
     let revealLabel: Text
 
     var body: some View {
-        text
-            .opacity(isRevealed ? 1 : 0)
-            .animation(isRevealed && !reduceMotion ? revealAnimation : nil, value: isRevealed)
-            .revealInteraction(isRevealed: isRevealed)
-            .overlay {
-                DustCoverLayer(
-                    isRevealed: $isRevealed, revealsOnTap: revealsOnTap,
-                    color: color, background: .clear, particles: particles, isAnimated: isAnimated,
-                    revealAnimation: revealAnimation, revealLabel: revealLabel,
-                    spoilerText: text
-                )
-            }
+        RevealTransition(isRevealed: isRevealed, animation: revealAnimation) { transition in
+            text
+                .opacity(isRevealed ? 1 : 0)
+                .modifier(transition)
+                .revealInteraction(enabled: transition.isInteractive)
+                .overlay {
+                    DustCoverLayer(
+                        isRevealed: $isRevealed, revealsOnTap: revealsOnTap,
+                        color: color, background: .clear, particles: particles, isAnimated: isAnimated,
+                        transition: transition, revealLabel: revealLabel,
+                        spoilerText: text
+                    )
+                }
+        }
     }
 }

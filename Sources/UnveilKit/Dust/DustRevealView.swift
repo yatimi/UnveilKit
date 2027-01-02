@@ -14,6 +14,9 @@ import SwiftUI
 /// Use ``DustParticleConfiguration`` to adjust the field. Reduce Motion freezes
 /// the particles and skips the reveal animation.
 ///
+/// The content becomes interactive when the backing finishes fading.
+/// Particles dissolve independently for up to one second.
+///
 /// Colors and silhouettes can show through the blur. Supply sensitive content
 /// only after authorization.
 @MainActor
@@ -36,7 +39,7 @@ public struct DustRevealView<Content: View>: View {
     ///   - color: Particle tint. Defaults to white.
     ///   - background: Tint for the blur. With Reduce Transparency, the tint overlays an opaque dark base.
     ///   - isAnimated: Whether particles drift while covered. Defaults to true.
-    ///   - revealAnimation: Fade for the backing. Particles dissolve for up to one second. Pass nil to skip both.
+    ///   - revealAnimation: A finite, nonrepeating fade. Pass nil to skip the fade and particle dissolution.
     ///   - revealLabel: VoiceOver action label when tap to reveal is enabled.
     ///   - content: The view behind the cover. Its layout determines the card size.
     public init(
@@ -65,7 +68,7 @@ public struct DustRevealView<Content: View>: View {
     ///   - background: Tint for the blur. With Reduce Transparency, the tint overlays an opaque dark base.
     ///   - particles: A preset or custom settings for the particle field.
     ///   - isAnimated: Whether the particle field animates while covered. Reduce Motion freezes it.
-    ///   - revealAnimation: Fade for the backing. Pass nil to skip the fade and particle dissolution.
+    ///   - revealAnimation: A finite, nonrepeating fade. Pass nil to skip the fade and particle dissolution.
     ///   - revealLabel: VoiceOver action label when tap to reveal is enabled.
     ///   - content: The view behind the cover. Its layout determines the card size.
     public init(
@@ -91,15 +94,17 @@ public struct DustRevealView<Content: View>: View {
     }
 
     public var body: some View {
-        content
-            .revealInteraction(isRevealed: isRevealed)
-            .overlay {
-                DustCoverLayer(
-                    isRevealed: $isRevealed, revealsOnTap: revealsOnTap, color: color, background: background,
-                    particles: particles, isAnimated: isAnimated, revealAnimation: revealAnimation,
-                    revealLabel: revealLabel
-                )
-            }
-            .clipped()
+        RevealTransition(isRevealed: isRevealed, animation: revealAnimation) { transition in
+            content
+                .revealInteraction(enabled: transition.isInteractive)
+                .overlay {
+                    DustCoverLayer(
+                        isRevealed: $isRevealed, revealsOnTap: revealsOnTap, color: color, background: background,
+                        particles: particles, isAnimated: isAnimated, transition: transition,
+                        revealLabel: revealLabel
+                    )
+                }
+        }
+        .clipped()
     }
 }
