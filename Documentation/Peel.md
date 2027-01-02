@@ -44,7 +44,9 @@ struct CouponSticker: View {
 
 Move the slider halfway, then make a short pull and release. The sticker
 returns to the slider position. The binding holds the resting value throughout
-the drag. A completed pull writes 1 and enables interaction with the content.
+the drag. A completed pull writes 1. Interaction with the content starts
+when the opening animation finishes, including any spring settling. Moving
+the slider below 1 blocks interaction immediately, even during a reveal.
 
 The release threshold measures the drag itself. With `anchor: .left` and the
 default threshold, pull right by 38% of the card width, even when the slider
@@ -101,7 +103,8 @@ Keep the cover opaque. Add labels to the cover so they move with the sticker.
 Prefer SwiftUI artwork because UIKit-backed views may render as placeholders
 in the shader.
 
-Pass `revealAnimation: nil` for instant opening and reset. Reduce Motion skips
-automatic animations. Set `hapticsEnabled: true` to request feedback on opening.
+Use a finite, nonrepeating `revealAnimation` or pass `nil` for instant opening
+and reset. Reduce Motion skips automatic animations. Set `hapticsEnabled: true`
+to request feedback on opening.
 Give VoiceOver an action label that keeps the coupon secret.
 [Accessibility and privacy](../README.md#accessibility)

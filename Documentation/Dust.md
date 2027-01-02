@@ -99,15 +99,17 @@ the card draws the tint over an opaque dark base.
 - Changing `color` replaces the entire field immediately while the cover is visible.
 - Changing `particles` affects new particles as older ones fade. Pass
   `isAnimated: false` to freeze the field. A frozen field updates immediately.
-- `revealAnimation` controls the backing fade. Particles can take up to a
-  second to dissolve. Use `nil` to skip both effects. Reduce Motion freezes
-  the field and skips the reveal animation.
+- Use a finite, nonrepeating `revealAnimation` for the backing fade. The content
+  becomes interactive when the fade finishes. Particles can take up to a
+  second to dissolve independently. Pass `nil` to skip both effects.
+  Reduce Motion freezes the field and skips the reveal animation.
 - Particle settings changed during a reveal apply the next time the cover appears. Set the
   binding to `false` to restore it immediately.
 
 ## Text spoilers
 
 Apply `.dustSpoiler` directly to `Text` before adding padding or backgrounds.
+Here `revealAnimation` fades in the text. Links become interactive after the fade.
 The default tint is `.primary`. Give the clue its own `revealLabel` so VoiceOver
 can identify it without reading the answer. For scratch gestures, use
 [`.scratchSpoiler`](Scratch.md#text-spoilers).
