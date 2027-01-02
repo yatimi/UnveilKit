@@ -54,12 +54,14 @@ SwiftUI state and ignores the rest of an active drag until the finger lifts.
 
 | Completion | Behavior |
 | --- | --- |
-| `.manual` (card default) | Scratching clears the cover along the brush path. Call `reveal()` or set the Boolean binding to `true` to enable interaction with the content. |
+| `.manual` (card default) | Scratching clears the cover along the brush path. Call `reveal()` or set the Boolean binding to `true` to open the card. |
 | `.automatic(threshold: 0.65)` | Requests a full reveal when estimated coverage reaches 65%. |
 
 Progress estimates the fraction of the card's rectangle that is clear, including
 any clipped corners. In manual mode, progress can reach 1 while the card
-remains closed. Use `isRevealed` to check whether the content is interactive.
+remains closed. When the card opens, `isRevealed` becomes `true` and progress
+reaches 1 even if the cover is still fading. Interaction with the content
+starts when the fade finishes. The same timing applies to text spoilers.
 
 `onProgressChange` reports the initial value and subsequent changes. Changing
 the completion rule alone doesn't repeat the last value. Automatic opening
@@ -90,9 +92,10 @@ Rectangle()
 ```
 
 Foil is static by default. Its optional reflection pauses when revealed,
-when the scene is inactive and with Reduce Motion. Set `revealAnimation` to
-`nil` for instant opening. Reset is immediate. Set `hapticsEnabled` to `true`
-to request success feedback, including on programmatic opening.
+when the scene is inactive and with Reduce Motion. Use a finite, nonrepeating
+`revealAnimation` or pass `nil` for instant opening. Reset is immediate.
+Set `hapticsEnabled` to `true` to request success feedback, including on
+programmatic opening.
 
 ## Scrolling and dragging
 

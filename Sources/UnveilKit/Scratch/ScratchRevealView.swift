@@ -13,7 +13,8 @@ import SwiftUI
 /// and includes the path from touch-down. In a scroll view, hold briefly
 /// before scratching along the scroll direction.
 ///
-/// Setting `isRevealed` to true removes the cover. Setting it back restores it.
+/// Setting `isRevealed` to true starts the reveal. Interaction with the
+/// content begins when the cover finishes fading. Reset is immediate.
 /// Use ``ScratchState/reset()`` to clear partial scratches while still covered.
 /// Layout size or display-scale changes also reset partial progress.
 ///
@@ -43,7 +44,7 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
     ///   - isRevealed: Set to true to reveal everything or false to cover it again.
     ///   - brushRadius: Radius in points, fixed per gesture. Invalid values use 24.
     ///   - completion: When to open automatically. Defaults to manual disclosure.
-    ///   - revealAnimation: Animation for opening. Pass nil for an instant reveal. Reset is immediate.
+    ///   - revealAnimation: A finite, nonrepeating fade. Pass nil for an instant reveal.
     ///   - hapticsEnabled: Request success feedback on opening, including programmatic reveals.
     ///   - revealLabel: VoiceOver action label for opening without scratching.
     ///   - onProgressChange: Approximate coverage from 0 to 1, delivered on the main actor.
@@ -74,7 +75,7 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
     ///   - state: Controls disclosure and reset. Automatic and accessible reveals update this binding.
     ///   - brushRadius: Radius in points, fixed per gesture. Invalid values use 24.
     ///   - completion: When to open automatically. Defaults to manual disclosure.
-    ///   - revealAnimation: Animation for opening. Pass nil for an instant reveal. Reset is immediate.
+    ///   - revealAnimation: A finite, nonrepeating fade. Pass nil for an instant reveal.
     ///   - hapticsEnabled: Request success feedback on opening, including programmatic reveals.
     ///   - revealLabel: VoiceOver action label for opening without scratching.
     ///   - onProgressChange: Approximate coverage from 0 to 1. Reset reports 0 even if already at 0.
@@ -104,13 +105,15 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
     }
 
     @ViewBuilder
-    private var maskedContent: some View {
+    private func maskedContent(_ transition: RevealAnimation) -> some View {
         if isTextSpoiler {
             // Reveal glyphs only under erased grain, leaving the surrounding background untouched.
             content.mask {
                 Color.white
                     .overlay {
-                        ScratchMaskView(surface: surface, state: state, animation: revealAnimation)
+                        ScratchMaskView(surface: surface, state: state)
+                            // The cover mask owns the completion. This inverse mask follows its fade.
+                            .modifier(transition.withoutCompletion)
                             .blendMode(.destinationOut)
                     }
                     .compositingGroup()
@@ -125,30 +128,32 @@ public struct ScratchRevealView<Content: View, Cover: View>: View {
     }
 
     public var body: some View {
-        maskedContent
-            .revealInteraction(isRevealed: state.isRevealed)
-            .overlay {
-                ScratchCoverLayer(
-                    state: $state,
-                    surface: surface,
-                    brushRadius: brushRadius,
-                    revealAnimation: revealAnimation,
-                    revealLabel: revealLabel,
-                    cover: cover,
-                    revealsOnTap: isTextSpoiler
-                )
-            }
-            .clipped()
-            .sensoryFeedback(.success, trigger: state.isRevealed) { wasRevealed, revealed in
-                hapticsEnabled && !wasRevealed && revealed
-            }
-            .onChange(of: revealState, initial: true) { previous, current in
-                current.apply(
-                    from: previous,
-                    to: surface,
-                    state: $state,
-                    onProgressChange: onProgressChange
-                )
-            }
+        RevealTransition(isRevealed: state.isRevealed, animation: revealAnimation) { transition in
+            maskedContent(transition)
+                .revealInteraction(enabled: transition.isInteractive)
+                .overlay {
+                    ScratchCoverLayer(
+                        state: $state,
+                        surface: surface,
+                        brushRadius: brushRadius,
+                        transition: transition,
+                        revealLabel: revealLabel,
+                        cover: cover,
+                        revealsOnTap: isTextSpoiler
+                    )
+                }
+        }
+        .clipped()
+        .sensoryFeedback(.success, trigger: state.isRevealed) { wasRevealed, revealed in
+            hapticsEnabled && !wasRevealed && revealed
+        }
+        .onChange(of: revealState, initial: true) { previous, current in
+            current.apply(
+                from: previous,
+                to: surface,
+                state: $state,
+                onProgressChange: onProgressChange
+            )
+        }
     }
 }

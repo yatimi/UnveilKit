@@ -17,7 +17,7 @@ struct ScratchCoverLayer<Cover: View>: View {
 
     let surface: ScratchSurface
     let brushRadius: CGFloat
-    let revealAnimation: Animation?
+    let transition: RevealAnimation
     let revealLabel: Text
     let cover: Cover
     let revealsOnTap: Bool
@@ -28,7 +28,8 @@ struct ScratchCoverLayer<Cover: View>: View {
                 .environment(\.isRevealCoverHidden, state.isRevealed)
                 .frame(width: geometry.size.width, height: geometry.size.height)
                 .mask {
-                    ScratchMaskView(surface: surface, state: state, animation: revealAnimation)
+                    ScratchMaskView(surface: surface, state: state)
+                        .modifier(transition)
                 }
                 .contentShape(.rect)
                 .allowsHitTesting(!state.isRevealed)

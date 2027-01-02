@@ -10,7 +10,8 @@ import SwiftUI
 public extension Text {
     /// Hides this text while preserving the background. Tap to open or scratch through the grain.
     /// Scratching starts after 24 points of movement. In a scroll view, hold briefly
-    /// before scratching along the scroll direction.
+    /// before scratching along the scroll direction. Links become interactive
+    /// when the grain finishes fading.
     ///
     /// - Parameters:
     ///   - isRevealed: Set to true to show the text or false to restore the grain.
@@ -33,6 +34,7 @@ public extension Text {
     }
 
     /// Hides this text under scratchable grain that can be reset at any point.
+    /// Links become interactive when the grain finishes fading.
     ///
     /// - Parameters:
     ///   - state: Controls disclosure and reset. Tapping the text reveals it.

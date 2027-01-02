@@ -205,7 +205,13 @@ Use [`.dustSpoiler`](Documentation/Dust.md#text-spoilers) for a tap or
 Give VoiceOver users a descriptive `revealLabel` such as “Reveal reward”.
 Keep the hidden value out of the label.
 When you disable tap to reveal, provide an accessible control such as a button.
-Reduce Motion skips reveal animations. With Reduce Transparency, `DustRevealView` draws
+
+The binding updates when a reveal starts. Touches and VoiceOver can reach
+the content once the reveal animation finishes. Reset immediately disables
+interaction and hides the content from VoiceOver.
+
+Reduce Motion skips reveal animations. Leaving the active scene finishes
+an ongoing reveal immediately. With Reduce Transparency, `DustRevealView` draws
 the background tint over an opaque dark base instead of blurring the content.
 
 > [!IMPORTANT]

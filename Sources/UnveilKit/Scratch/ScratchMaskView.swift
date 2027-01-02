@@ -8,16 +8,12 @@
 import SwiftUI
 
 struct ScratchMaskView: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     private let image: CGImage?
     private let state: ScratchState
-    private let animation: Animation?
 
-    init(surface: ScratchSurface, state: ScratchState, animation: Animation?) {
+    init(surface: ScratchSurface, state: ScratchState) {
         image = state.isRevealed ? nil : surface.image(for: state.resetGeneration)
         self.state = state
-        self.animation = animation
     }
 
     var body: some View {
@@ -28,7 +24,6 @@ struct ScratchMaskView: View {
                     maskContent.transition(.opacity)
                 }
             }
-            .animation(state.isRevealed && !reduceMotion ? animation : nil, value: state.isRevealed)
             // Cancel an outgoing fade on reset without replacing the caller's content or cover.
             .id(state.resetGeneration)
             .animation(nil, value: state.resetGeneration)

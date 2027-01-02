@@ -16,11 +16,10 @@ struct PeelCoverLayer<Cover: View>: View {
     let restingLift: Double
     let threshold: Double
     let cornerRadius: CGFloat
-    let animation: Animation?
+    let transition: RevealAnimation
     let revealLabel: Text
     let cover: Cover
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isEnabled) private var isEnabled
     @State private var drag = PeelDrag()
@@ -44,7 +43,6 @@ struct PeelCoverLayer<Cover: View>: View {
                     progress: progress, radius: style.radius, cornerRadius: cornerRadius,
                     material: material
                 ))
-                .animation(reduceMotion ? nil : animation, value: open)
                 .contentShape(.rect)
                 .revealDrag(isDragging: $dragging) { value in
                     updateDrag(value, in: proxy.size)
@@ -59,11 +57,19 @@ struct PeelCoverLayer<Cover: View>: View {
                 .accessibilityHidden(open)
                 .onChange(of: proxy.size) { interruptDrag() }
         }
+        // A new anchor replaces the artwork. Keep the gesture state and completion observer outside it.
+        .id(anchor)
+        .animation(nil, value: anchor)
+        .modifier(transition)
         .onChange(of: dragging) {
             if !dragging && (!open || drag.interrupted) { cancelDrag() }
         }
         .onChange(of: progress) {
             if !open { interruptDrag() }
+        }
+        .onChange(of: anchor) {
+            lastCorner = .bottomRight
+            interruptDrag()
         }
         .onChange(of: scenePhase) { interruptDrag() }
         .onChange(of: isEnabled) { interruptDrag() }
@@ -97,7 +103,7 @@ struct PeelCoverLayer<Cover: View>: View {
 
     private func cancelDrag() {
         guard drag.interrupted || drag.translation != .zero else { return }
-        withAnimation(reduceMotion || animation == nil ? nil : .smooth(duration: 0.32)) {
+        withAnimation(transition.animation == nil ? nil : .smooth(duration: 0.32)) {
             drag = PeelDrag()
         }
     }
